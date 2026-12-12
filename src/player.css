@@ -10,7 +10,7 @@
     height: var(--typembed-height, 500px);
     aspect-ratio: 16/9;
     overflow: hidden;
-    background: #333;
+    background: transparent;
     line-height: 0;
 }
 .typembed-wrap > .typembed-player > iframe {
@@ -30,7 +30,18 @@
 }
 .typembed-wrap.typembed-portrait { max-width: var(--typembed-portrait-width); }
 .typembed-wrap.typembed-portrait > .typembed-player { height: var(--typembed-portrait-height); }
-.typembed-wrap.typembed-source-mode > .typembed-player { border-radius: 12px; }
+.typembed-wrap.typembed-source-mode > .typembed-player {
+    border-radius: 12px;
+    background: #333;
+}
+.typembed-wrap.typembed-twitch { container-type: inline-size; }
+.typembed-twitch > .typembed-player { min-height: 300px; }
+.typembed-twitch .typembed-source { display: none; }
+@container (width < 400px) {
+    .typembed-twitch > .typembed-player { height: auto; min-height: 0; }
+    .typembed-twitch > .typembed-player > iframe { display: none; }
+    .typembed-twitch .typembed-source { display: grid; }
+}
 .typembed-source {
     position: absolute;
     inset: 0;

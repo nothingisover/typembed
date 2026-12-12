@@ -97,8 +97,28 @@ class smartideo{
         return $this->embed_media('spotify', $matches, $attr, $url, $rawattr);
     }
 
+    public function smartideo_embed_handler_vimeo( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('vimeo', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_soundcloud( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('soundcloud', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_applemusic( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('applemusic', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_tiktok( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('tiktok', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_twitch( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('twitch', $matches, $attr, $url, $rawattr);
+    }
+
     private function embed_media($handler, $matches, $attr, $url, $rawattr){
-        $media = Typembed_Resolver::resolve($url, 'wordpress', $this->option);
+        $media = Typembed_Resolver::resolve($url, 'wordpress', $this->option, home_url('/'));
         if ($media === null) {
             return false;
         }

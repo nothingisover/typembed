@@ -20,6 +20,11 @@ class Typembed_Resolver
         'musicqq' => '~^https?://y\.qq\.com/n/(?:ryqq|yqq)/(?:songDetail|song)/(?<video_id>\d+)(?:\.html)?(?=$|[/?#])~i',
         'dailymotion' => '~^https?://www\.dailymotion\.com/video/(?<video_id>[a-z0-9_=\-]+)(?=$|[/?#])~i',
         'spotify' => '~^https?://open\.spotify\.com/(?:intl-[a-z]{2}(?:-[a-z]{2})?/)?(?:embed/)?(?<kind>track|album|playlist|artist|episode|show)/(?<video_id>[a-z0-9]{22})/?(?=$|[?#])~i',
+        'vimeo' => '~^https?://(?:(?:www\.)?vimeo\.com/|player\.vimeo\.com/video/)(?<video_id>\d+)(?:/(?<hash>[a-z0-9]+))?/?(?=$|[?#])~i',
+        'soundcloud' => '~^https?://(?:(?:www|m)\.)?soundcloud\.com/(?<artist>[a-z0-9_-]+)/(?:(?<set>sets)/)?(?<slug>[a-z0-9_-]+)/?(?=$|[?#])~i',
+        'applemusic' => '~^https?://(?:embed\.)?music\.apple\.com/(?<path>[a-z]{2}/(?<kind>album|song|playlist)/(?:[a-z0-9%._-]+/)?(?<video_id>pl\.[a-z0-9-]+|\d+))/?(?=$|[?#])~i',
+        'tiktok' => '~^https?://(?:www\.)?tiktok\.com/(?:@[a-z0-9_.-]+/(?:video|photo)|player/v1)/(?<video_id>\d+)/?(?=$|[?#])~i',
+        'twitch' => '~^https?://(?:(?:www\.)?twitch\.tv/(?:videos/(?<vod>\d+)|[a-z0-9_]+/clip/(?<channel_clip>[a-z0-9_-]+)|(?<channel>[a-z0-9_]+))|clips\.twitch\.tv/(?<clip>[a-z0-9_-]+))/?(?=$|[?#])~i',
     );
 
     public static function wordpressHandlers()
@@ -33,7 +38,7 @@ class Typembed_Resolver
         return $handlers;
     }
 
-    public static function resolve($url, $platform, $options = array())
+    public static function resolve($url, $platform, $options = array(), $siteUrl = null)
     {
         if (!is_string($url)) {
             return null;
@@ -46,13 +51,13 @@ class Typembed_Resolver
         // Keep the CMS argument for callers of the existing resolver interface.
         foreach (self::$patterns as $provider => $pattern) {
             if (preg_match($pattern, $url, $matches)) {
-                return self::player((string) $provider, $matches, $url, $options);
+                return self::player((string) $provider, $matches, $url, $options, $siteUrl);
             }
         }
         return null;
     }
 
-    private static function player($provider, $matches, $source, $options)
+    private static function player($provider, $matches, $source, $options, $siteUrl)
     {
         $scheme = 'https://';
         $type = 'video';
@@ -124,6 +129,47 @@ class Typembed_Resolver
                     'media_type' => 'music',
                     'height' => in_array($kind, array('track', 'episode'), true) ? '152px' : '352px',
                 );
+            case 'vimeo':
+                $hash = !empty($matches['hash']) ? $matches['hash'] : self::queryValue($source, 'h', '[a-zA-Z0-9]+');
+                $url = $scheme . 'player.vimeo.com/video/' . $matches['video_id'] . ($hash === '' ? '' : '?h=' . $hash);
+                break;
+            case 'soundcloud':
+                $set = !empty($matches['set']);
+                if (in_array(strtolower($matches['artist']), array('charts', 'discover', 'search', 'you', 'upload', 'settings', 'pages', 'stations', 'tags'), true)) {
+                    return null;
+                }
+                $share = $scheme . 'soundcloud.com/' . $matches['artist'] . '/' . ($set ? 'sets/' : '') . $matches['slug'];
+                return array(
+                    'provider' => $provider,
+                    'embed_url' => $scheme . 'w.soundcloud.com/player/?url=' . rawurlencode($share) . '&auto_play=false',
+                    'media_type' => 'music',
+                    'height' => $set ? '450px' : '166px',
+                );
+            case 'applemusic':
+                $kind = strtolower($matches['kind']);
+                if (($kind === 'playlist') !== (stripos($matches['video_id'], 'pl.') === 0)) {
+                    return null;
+                }
+                $track = $kind === 'album' ? self::queryValue($source, 'i', '\d+') : '';
+                return array(
+                    'provider' => $provider,
+                    'embed_url' => $scheme . 'embed.music.apple.com/' . $matches['path'] . ($track === '' ? '' : '?i=' . $track),
+                    'media_type' => 'music',
+                    'height' => ($kind === 'song' || $track !== '') ? '175px' : '450px',
+                );
+            case 'tiktok':
+                return array(
+                    'provider' => $provider,
+                    'embed_url' => $scheme . 'www.tiktok.com/player/v1/' . $matches['video_id'] . '?autoplay=0',
+                    'media_type' => 'video',
+                    'portrait' => array(325, 578),
+                );
+            case 'twitch':
+                $url = self::twitchUrl($matches, $siteUrl);
+                if ($url === null) {
+                    return null;
+                }
+                break;
         }
 
         return array('provider' => $provider, 'embed_url' => $url, 'media_type' => $type);
@@ -132,5 +178,30 @@ class Typembed_Resolver
     private static function capture($matches, $primary, $fallback)
     {
         return isset($matches[$primary]) && $matches[$primary] !== '' ? $matches[$primary] : $matches[$fallback];
+    }
+
+    private static function queryValue($url, $key, $pattern)
+    {
+        $query = parse_url($url, PHP_URL_QUERY);
+        return $query && preg_match('/(?:^|&)' . $key . '=(' . $pattern . ')(?:&|$)/', $query, $matches) ? $matches[1] : '';
+    }
+
+    private static function twitchUrl($matches, $siteUrl)
+    {
+        $host = is_string($siteUrl) ? parse_url($siteUrl, PHP_URL_HOST) : null;
+        if (!$host || !preg_match('/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/iD', $host)) {
+            return null;
+        }
+        $channel = strtolower($matches['channel'] ?? '');
+        if (in_array($channel, array('directory', 'downloads', 'search', 'settings', 'subscriptions', 'inventory', 'videos', 'clips', 'wallet'), true)) {
+            return null;
+        }
+        $parent = '&parent=' . rawurlencode(strtolower($host)) . '&autoplay=false';
+        $clip = !empty($matches['channel_clip']) ? $matches['channel_clip'] : ($matches['clip'] ?? '');
+        if ($clip !== '') {
+            return 'https://clips.twitch.tv/embed?clip=' . $clip . $parent;
+        }
+        $target = !empty($matches['vod']) ? 'video=v' . $matches['vod'] : 'channel=' . $channel;
+        return 'https://player.twitch.tv/?' . $target . $parent;
     }
 }

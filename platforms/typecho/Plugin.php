@@ -57,7 +57,7 @@ class Plugin implements PluginInterface{
         require_once __DIR__ . '/src/Player.php';
         $url = html_entity_decode($matches['video_url'], ENT_QUOTES, 'UTF-8');
         $settings = self::settings();
-        $media = \Typembed_Resolver::resolve($url, 'typecho', $settings);
+        $media = \Typembed_Resolver::resolve($url, 'typecho', $settings, Options::alloc()->siteUrl);
         if ($media !== null) {
             // Older Typecho NetEase embeds kept the desktop width cap on mobile.
             if ($media['provider'] === 'music163' && $settings['jump_play'] === '0') {

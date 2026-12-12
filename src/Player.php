@@ -12,32 +12,36 @@ class Typembed_Player
         $source = trim($source);
         $link = self::escape($source);
         $jump = $settings['jump_play'] === '1' && !$preview;
-        $portrait = $media['provider'] === 'douyin' && !$jump;
+        $portrait = $jump ? null : ($media['portrait'] ?? null);
+        if ($media['provider'] === 'douyin' && !$jump) {
+            $portrait = array(self::PORTRAIT_WIDTH, self::PORTRAIT_HEIGHT);
+        }
         $classes = 'typembed-wrap smartideo' . ($jump ? ' typembed-source-mode' : '');
+        if ($media['provider'] === 'twitch' && !$jump) {
+            $classes .= ' typembed-twitch';
+        }
         $style = self::layout($media, $settings, $portrait, $jump, $classes);
 
         if ($jump) {
-            $label = self::escape(Typembed_Messages::text('play_original', $locale));
-            if ($media['media_type'] === 'music') {
-                $name = self::escape(Typembed_Messages::text($media['provider'], $locale));
-                $action = self::escape(Typembed_Messages::text('listen_original', $locale));
-                $label = '<span class="typembed-source-copy"><strong>' . $name . '</strong><span>' . $action . '</span></span>';
-            }
-            $body = '<a class="typembed-source smartideo-play-link" href="' . $link
-                . '" target="_blank" rel="noopener"><span class="typembed-source-button">'
-                . '<span class="typembed-play-button smartideo-play-button" aria-hidden="true"></span>'
-                . $label . '</span></a>';
+            $body = self::sourceLink($media, $link, $locale);
         } else {
             $size = $portrait
-                ? ' width="' . self::PORTRAIT_WIDTH . '" height="' . self::PORTRAIT_HEIGHT . '"'
+                ? ' width="' . $portrait[0] . '" height="' . $portrait[1] . '"'
                 : ' width="100%" height="100%"';
             $provider = Typembed_Messages::text($media['provider'], $locale);
             $title = sprintf(Typembed_Messages::text('player_title', $locale), $provider);
-            $permissions = $media['provider'] === 'spotify' ? ' allow="encrypted-media; picture-in-picture"' : '';
+            $permissions = in_array($media['provider'], array('spotify', 'applemusic', 'tiktok'), true)
+                ? ' allow="encrypted-media; picture-in-picture"' : '';
+            if ($media['provider'] === 'vimeo') {
+                $permissions = ' allow="autoplay; encrypted-media; picture-in-picture"';
+            }
             $body = '<iframe src="' . self::escape($media['embed_url']) . '" title="'
                 . self::escape($title) . '"' . $size
                 . ' loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation"'
                 . ' referrerpolicy="strict-origin-when-cross-origin"' . $permissions . ' allowfullscreen></iframe>';
+            if ($media['provider'] === 'twitch') {
+                $body .= self::sourceLink($media, $link, $locale);
+            }
         }
 
         $tips = '';
@@ -59,12 +63,25 @@ class Typembed_Player
             . "<style><!--\n" . self::styles() . "\n--></style></div>";
     }
 
+    private static function sourceLink($media, $link, $locale)
+    {
+        $label = self::escape(Typembed_Messages::text('play_original', $locale));
+        if ($media['media_type'] === 'music') {
+            $name = self::escape(Typembed_Messages::text($media['provider'], $locale));
+            $action = self::escape(Typembed_Messages::text('listen_original', $locale));
+            $label = '<span class="typembed-source-copy"><strong>' . $name . '</strong><span>' . $action . '</span></span>';
+        }
+        return '<a class="typembed-source smartideo-play-link" href="' . $link
+            . '" target="_blank" rel="noopener"><span class="typembed-source-button">'
+            . '<span class="typembed-play-button smartideo-play-button" aria-hidden="true"></span>'
+            . $label . '</span></a>';
+    }
+
     private static function layout($media, $settings, $portrait, $jump, &$classes)
     {
         if ($portrait) {
-            $classes .= ' typembed-portrait smartideo-douyin';
-            $width = self::PORTRAIT_WIDTH;
-            $height = self::PORTRAIT_HEIGHT;
+            $classes .= ' typembed-portrait' . ($media['provider'] === 'douyin' ? ' smartideo-douyin' : '');
+            list($width, $height) = $portrait;
             return "--typembed-portrait-width: {$width}px; --typembed-portrait-height: {$height}px;"
                 . " --typembed-portrait-ratio: {$width}/{$height};";
         }

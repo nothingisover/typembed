@@ -38,6 +38,7 @@ assert_player($defaultHtml === Typembed_Player::render($baseline, $youtube, $wp)
 assert_player(strpos($defaultHtml, 'class="typembed-player player"') !== false, 'Shared player class and legacy theme alias');
 $css = file_get_contents($root . '/src/player.css');
 assert_player(!preg_match('/\.(?:smartideo[\w-]*|player|tips)\b/', $css), 'Shared CSS only uses Typembed class names');
+assert_player(preg_match('/\.typembed-wrap > \.typembed-player\s*\{[^}]*background:\s*transparent\s*;/', $css) === 1, 'Embedded players use a transparent outer background by default');
 
 $private = $tc;
 $private['youtube_nocookie'] = '1';
@@ -85,6 +86,8 @@ assert_player(strpos($jump, 'Watch on the original site') !== false && strpos($j
 assert_player(strpos($jump, '&quot;source&quot; &lt;a&gt;') !== false && strpos($jump, 'Mobile tip') !== false, 'Source playback still shows enabled tips');
 foreach (array(
     'https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ' => 'Spotify',
+    'https://soundcloud.com/forss/flickermood' => 'SoundCloud',
+    'https://music.apple.com/us/song/1474833784' => 'Apple Music',
     'https://music.163.com/#/song?id=347230' => 'NetEase Cloud Music',
     $music => 'QQ Music',
 ) as $url => $name) {
@@ -96,6 +99,10 @@ foreach (array(
     assert_player(strpos($audioJump, '<strong>' . $name . '</strong><span>Listen on the original site') !== false, 'Music source names its destination and action');
     assert_player(strpos($audioJump, '<iframe') === false && strpos($audioJump, 'Mobile tip') !== false, 'Music source keeps tips and omits the iframe');
 }
+$twitch = 'https://www.twitch.tv/twitchdev';
+$stream = Typembed_Resolver::resolve($twitch, 'typecho', $tc, 'https://example.test/');
+$streamHtml = Typembed_Player::render($stream, $twitch, $tc);
+assert_player(strpos($streamHtml, 'typembed-twitch') !== false && strpos($streamHtml, 'href="' . $twitch . '"') !== false, 'Twitch includes the responsive source fallback');
 $custom['tips_status'] = '0';
 assert_player(strpos(Typembed_Player::render($baseline, $youtube, $custom), 'class="typembed-tips tips"') === false, 'Disabled tips remain hidden in source mode');
 $bad = Typembed_Settings::normalize(array('layout' => 'fixed', 'width' => '640px;position:fixed'), 'typecho');

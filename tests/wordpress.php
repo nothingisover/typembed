@@ -2,6 +2,7 @@
 
 function is_admin() { return $GLOBALS['editing']; }
 function plugins_url($unused, $file) { return 'http://example.test/plugins/smartideo'; }
+function home_url($path) { return 'https://example.test' . $path; }
 function add_action($hook, $callback) {}
 function wp_is_mobile() { return $GLOBALS['mobile']; }
 function esc_attr($value) { return htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); }
@@ -96,6 +97,15 @@ check(strpos(render('https://www.dailymotion.com/video/x9abc'), '/embed/video/x9
 $spotify = 'https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5';
 check(strpos(render(" \n" . $spotify . " \n"), 'src="https://open.spotify.com/embed/episode/7makk4oTQel546B0PZlDM5"') !== false, 'Spotify via padded native embed');
 check($filter_call[0] === 'embed_spotify', 'Spotify uses the standard plugin hook');
+foreach (array(
+    'vimeo' => array('https://vimeo.com/76979871', 'player.vimeo.com/video/76979871'),
+    'soundcloud' => array('https://soundcloud.com/forss/flickermood', 'w.soundcloud.com/player/'),
+    'applemusic' => array('https://music.apple.com/us/album/abc/123?i=456', 'embed.music.apple.com/us/album/abc/123?i=456'),
+    'tiktok' => array('https://www.tiktok.com/@scout2015/video/6718335390845095173', 'www.tiktok.com/player/v1/6718335390845095173'),
+    'twitch' => array('https://www.twitch.tv/videos/40464143', 'video=v40464143&amp;parent=example.test&amp;autoplay=false'),
+) as $provider => $case) {
+    check(strpos(render($case[0]), $case[1]) !== false && $filter_call[0] === 'embed_' . $provider, 'Native handler for ' . $provider);
+}
 $html = render('https://youtu.be/A_ID-123');
 check(strpos($html, 'https://www.youtube-nocookie.com/embed/A_ID-123') !== false, 'privacy mode for youtu.be');
 check(strpos($html, '--typembed-width: 640px;') !== false && strpos($html, '--typembed-height: 400px;') !== false, 'legacy desktop sizing');

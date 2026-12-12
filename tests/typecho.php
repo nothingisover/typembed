@@ -49,7 +49,7 @@ namespace Widget {
 
         public static function alloc()
         {
-            return (object) array('lang' => self::$locale);
+            return (object) array('lang' => self::$locale, 'siteUrl' => 'https://example.test/');
         }
     }
 }
@@ -119,6 +119,10 @@ namespace {
     $spotifyHtml = call_user_func($content, '<p><a href="' . $spotify . '">' . $spotify . '</a></p>', $archive, null);
     contains($spotifyHtml, 'src="https://open.spotify.com/embed/track/0Lr4kGOYn9l83EjuK6cZFQ"');
     contains($spotifyHtml, 'title="Spotify 播放器"');
+    $twitch = call_user_func($content, '<p>https://www.twitch.tv/twitchdev</p>', $archive, null);
+    contains($twitch, 'channel=twitchdev&amp;parent=example.test&amp;autoplay=false');
+    $tiktok = call_user_func($content, '<p>https://www.tiktok.com/@scout2015/video/6718335390845095173</p>', $archive, null);
+    contains($tiktok, 'width="325" height="578"');
 
     $text = '<p>More about <a href="https://www.douyin.com/video/1234">this clip</a>.</p>';
     if (call_user_func($content, $text, $archive, null) !== $text) {

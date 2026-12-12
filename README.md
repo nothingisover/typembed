@@ -2,11 +2,19 @@
 
 Typembed 为 Typecho 和 WordPress 文章嵌入视频和音乐播放器。在编辑器里单独一行粘贴媒体播放页的完整链接即可。
 
-支持 YouTube（含 `youtu.be`）、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐、QQ 音乐和 Spotify。
+支持 YouTube（含 `youtu.be`）、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐、QQ 音乐、Spotify、Vimeo、SoundCloud、Apple Music、TikTok 和 Twitch。
 
 Spotify 支持 `open.spotify.com` 上的单曲、专辑、歌单、艺人、单集播客和播客节目。普通分享地址、带地区前缀的地址和官方嵌入地址都可识别。使用完整分享地址可获得两版一致的嵌入效果。
 
 音乐启用源站播放时会显示横向收听卡片，桌面最小高度 84px、移动端最小高度 76px，宽度随各端设置，最大 640px。
+
+| 平台 | 支持的地址和播放器行为 |
+| --- | --- |
+| Vimeo | 视频地址和官方播放器地址。保留非公开视频的分享哈希，实际播放遵循视频隐私与域名限制。 |
+| SoundCloud | 曲目及 `/sets/` 播放列表完整地址。使用官方播放器。 |
+| Apple Music | 带地区的单曲、专辑和歌单地址。保留专辑链接里的单曲参数 `i`，未登录时以播放器提供的试听为准。 |
+| TikTok | 视频、图文帖和 `/player/v1/` 播放器地址。使用竖屏播放器。 |
+| Twitch | 直播频道、回放和剪辑。自动使用 CMS 站点域名作为 `parent`。正式站须使用 HTTPS，内容栏窄于 400px 时显示源站按钮。 |
 
 ## 安装与升级
 

@@ -50,18 +50,34 @@ $cases = array(
     array('spotify', 'https://open.spotify.com/artist/0Lr4kGOYn9l83EjuK6cZFQ', '/embed/artist/0Lr4kGOYn9l83EjuK6cZFQ'),
     array('spotify', 'https://open.spotify.com/embed/episode/7makk4oTQel546B0PZlDM5?utm_source=generator', '/embed/episode/7makk4oTQel546B0PZlDM5'),
     array('spotify', 'https://open.spotify.com/show/0Lr4kGOYn9l83EjuK6cZFQ', '/embed/show/0Lr4kGOYn9l83EjuK6cZFQ'),
+    array('vimeo', 'https://vimeo.com/76979871', 'https://player.vimeo.com/video/76979871'),
+    array('vimeo', 'https://vimeo.com/76979871/abc123?share=copy', '/video/76979871?h=abc123'),
+    array('vimeo', 'https://player.vimeo.com/video/76979871?autoplay=1&h=abc123', '/video/76979871?h=abc123'),
+    array('soundcloud', 'https://soundcloud.com/forss/flickermood?utm_source=share', 'url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood&auto_play=false'),
+    array('soundcloud', 'https://m.soundcloud.com/forss/sets/example', 'url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fsets%2Fexample'),
+    array('applemusic', 'https://music.apple.com/us/album/abc/123?uo=4&i=456', 'https://embed.music.apple.com/us/album/abc/123?i=456'),
+    array('applemusic', 'https://embed.music.apple.com/hk/song/title/456', 'https://embed.music.apple.com/hk/song/title/456'),
+    array('applemusic', 'https://music.apple.com/us/playlist/abc/pl.a123', 'https://embed.music.apple.com/us/playlist/abc/pl.a123'),
+    array('tiktok', 'https://www.tiktok.com/@scout2015/video/6718335390845095173', 'https://www.tiktok.com/player/v1/6718335390845095173?autoplay=0'),
+    array('tiktok', 'https://www.tiktok.com/@demo/photo/6718335390845095173', '/player/v1/6718335390845095173?autoplay=0'),
+    array('tiktok', 'https://www.tiktok.com/player/v1/6718335390845095173', '/player/v1/6718335390845095173?autoplay=0'),
+    array('twitch', 'https://www.twitch.tv/twitchdev', '?channel=twitchdev&parent=example.test&autoplay=false'),
+    array('twitch', 'https://www.twitch.tv/videos/40464143', '?video=v40464143&parent=example.test&autoplay=false'),
+    array('twitch', 'https://www.twitch.tv/twitchdev/clip/Slug-Ab123', 'https://clips.twitch.tv/embed?clip=Slug-Ab123&parent=example.test&autoplay=false'),
+    array('twitch', 'https://clips.twitch.tv/Slug-Ab123', 'https://clips.twitch.tv/embed?clip=Slug-Ab123&parent=example.test&autoplay=false'),
 );
 
+$site = 'https://example.test:8443/blog/';
 foreach (array('typecho', 'wordpress') as $platform) {
     foreach ($cases as $case) {
         list($provider, $url, $fragment) = $case;
-        $result = Typembed_Resolver::resolve($url, $platform);
+        $result = Typembed_Resolver::resolve($url, $platform, array(), $site);
         verify($result !== null, "$platform handles $url");
         verify($result['provider'] === $provider, "$platform provider for $url");
-        $type = strpos($provider, 'music') === 0 || $provider === 'spotify' ? 'music' : 'video';
+        $type = in_array($provider, array('music163', 'musicqq', 'spotify', 'soundcloud', 'applemusic'), true) ? 'music' : 'video';
         verify($result['media_type'] === $type, "$platform media type for $url");
         verify(strpos($result['embed_url'], $fragment) !== false, "$platform player URL for $url");
-        verify($result === Typembed_Resolver::resolve($url, 'typecho'), "Unified player URL for $url");
+        verify($result === Typembed_Resolver::resolve($url, 'typecho', array(), $site), "Unified player URL for $url");
     }
 
     foreach (array(
@@ -78,10 +94,18 @@ foreach (array('typecho', 'wordpress') as $platform) {
         'https://open.spotify.com/track/not-a-spotify-id',
         'https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ/extra',
         'https://open.spotify.com/user/0Lr4kGOYn9l83EjuK6cZFQ',
+        'https://vimeo.com/example/76979871',
+        'https://soundcloud.com/discover/sets',
+        'https://soundcloud.com/forss',
+        'https://music.apple.com/us/artist/abc/123',
+        'https://music.apple.com/us/album/abc/pl.example',
+        'https://vm.tiktok.com/example/',
+        'https://www.twitch.tv/directory',
     ) as $url) {
-        verify(Typembed_Resolver::resolve($url, $platform) === null, "$platform declines $url");
+        verify(Typembed_Resolver::resolve($url, $platform, array(), $site) === null, "$platform declines $url");
     }
 }
+verify(Typembed_Resolver::resolve('https://www.twitch.tv/twitchdev', 'typecho') === null, 'Twitch requires a site host');
 
 $url = 'https://www.bilibili.com/video/BV1xx411c7mD/index_2.html';
 verify(strpos(Typembed_Resolver::resolve($url, 'typecho')['embed_url'], 'page=2&autoplay=0') !== false, 'Typecho shares Bilibili page and autoplay rules');

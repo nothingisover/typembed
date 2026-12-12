@@ -44,5 +44,10 @@
   "56": ["56 Video", "56 视频", "56 影片"],
   "music163": ["NetEase Cloud Music", "网易云音乐", "網易雲音樂"],
   "musicqq": ["QQ Music", "QQ 音乐", "QQ 音樂"],
-  "spotify": ["Spotify", "Spotify", "Spotify"]
+  "spotify": ["Spotify", "Spotify", "Spotify"],
+  "vimeo": ["Vimeo", "Vimeo", "Vimeo"],
+  "soundcloud": ["SoundCloud", "SoundCloud", "SoundCloud"],
+  "applemusic": ["Apple Music", "Apple Music", "Apple Music"],
+  "tiktok": ["TikTok", "TikTok", "TikTok"],
+  "twitch": ["Twitch", "Twitch", "Twitch"]
 }
