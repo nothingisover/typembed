@@ -6,7 +6,6 @@ if (!is_file($root . '/src/Player.php')) {
     exit(1);
 }
 require $root . '/src/Player.php';
-require $root . '/src/Resolver.php';
 
 function assert_player($condition, $description)
 {
@@ -20,14 +19,17 @@ $wp = Typembed_Settings::normalize(array(), 'wordpress');
 assert_player($tc === $wp && $tc['layout'] === 'responsive', 'Unified defaults');
 assert_player(array_keys(Typembed_Settings::fields()) === array(
     'layout', 'width', 'height', 'mobile_width', 'mobile_height',
-    'jump_play', 'tips_status', 'tips_content', 'tips_content_mobile', 'youtube_nocookie',
+    'source_providers', 'tips_status', 'tips_content', 'tips_content_mobile', 'youtube_nocookie',
 ), 'Both forms consume the same fields');
 $legacy = Typembed_Settings::normalize(array('response' => '0', 'width_mobile' => '80%', 'height_mobile' => '240px'), 'wordpress');
 assert_player($legacy['layout'] === 'fixed' && $legacy['mobile_width'] === '80%' && $legacy['mobile_height'] === '240px', 'Legacy WordPress fixed values');
 $canonical = Typembed_Settings::normalize(array('layout' => 'fixed', 'mobile_width' => '90%', 'width_mobile' => '80%'), 'wordpress');
 assert_player($canonical['mobile_width'] === '90%', 'Canonical values take precedence');
 $oldTypecho = Typembed_Settings::normalize(array('width' => '640', 'height' => '360', 'jump_play' => '1'), 'typecho');
-assert_player($oldTypecho['layout'] === 'responsive' && $oldTypecho['width'] === '640' && $oldTypecho['jump_play'] === '1', 'Legacy Typecho values');
+assert_player($oldTypecho['layout'] === 'responsive' && $oldTypecho['width'] === '640' && $oldTypecho['source_providers'] === Typembed_Resolver::providers(), 'Legacy Typecho source mode maps to all providers');
+assert_player(Typembed_Settings::normalize(array('jump_play' => '1', 'source_providers' => array()), 'wordpress')['source_providers'] === array(), 'An explicit empty selection overrides the legacy option');
+assert_player(Typembed_Settings::submittedSourceProviders(array('source_providers_present'=>'1', 'jump_play'=>'1')) === array(), 'An unchecked form clears the migrated selection');
+assert_player(Typembed_Settings::submittedSourceProviders(array('tips_status'=>'1')) === null, 'Partial updates keep the source selection');
 
 $youtube = 'https://www.youtube.com/watch?v=M7lc1UVf-VE';
 $baseline = Typembed_Resolver::resolve($youtube, 'typecho', $tc);
@@ -77,7 +79,7 @@ $customHtml = Typembed_Player::render($baseline, $youtube, $custom);
 assert_player(strpos($customHtml, '--typembed-mobile-width: 93%;') !== false, 'Custom mobile width remains effective');
 assert_player(strpos($customHtml, '&quot;source&quot; &lt;a&gt;') !== false && strpos($customHtml, 'Mobile tip') !== false, 'Both tips are escaped and rendered');
 assert_player(strpos($customHtml, 'class="typembed-tips tips"') !== false && strpos($customHtml, 'smartideo-tips') !== false, 'Tip styles and legacy aliases');
-$custom['jump_play'] = '1';
+$custom['source_providers'] = Typembed_Resolver::providers();
 $jump = Typembed_Player::render($baseline, $youtube, $custom);
 assert_player(strpos($jump, '<iframe') === false && strpos($jump, 'href="' . $youtube . '"') !== false, 'Source mode skips iframe');
 assert_player(strpos($jump, 'class="typembed-play-button smartideo-play-button"') !== false, 'Shared source play icon and legacy alias');
@@ -105,6 +107,11 @@ $streamHtml = Typembed_Player::render($stream, $twitch, $tc);
 assert_player(strpos($streamHtml, 'typembed-twitch') !== false && strpos($streamHtml, 'href="' . $twitch . '"') !== false, 'Twitch includes the responsive source fallback');
 $custom['tips_status'] = '0';
 assert_player(strpos(Typembed_Player::render($baseline, $youtube, $custom), 'class="typembed-tips tips"') === false, 'Disabled tips remain hidden in source mode');
+$selected = Typembed_Settings::normalize(array('source_providers' => array('bilibili', '56', 'spotify', 'spotify', 'b23', array('youtube'))), 'typecho');
+assert_player($selected['source_providers'] === array('bilibili', '56', 'spotify'), 'The source selection uses canonical provider IDs');
+assert_player(strpos(Typembed_Player::render($baseline, $youtube, $selected), '<iframe') !== false, 'Unselected YouTube remains embedded');
+$b23 = 'https://b23.tv/BV1xx411c7mD';
+assert_player(strpos(Typembed_Player::render(Typembed_Resolver::resolve($b23, 'typecho'), $b23, $selected), 'href="' . $b23 . '"') !== false, 'Bilibili selection also covers its alias');
 $bad = Typembed_Settings::normalize(array('layout' => 'fixed', 'width' => '640px;position:fixed'), 'typecho');
 assert_player($bad['width'] === $tc['width'], 'Malformed inherited dimensions fall back safely');
 $computed = Typembed_Settings::normalize(array('layout' => 'fixed', 'width' => 'calc(90vmax - 20px)', 'height' => 'auto'), 'typecho');

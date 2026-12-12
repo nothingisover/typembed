@@ -27,6 +27,13 @@ class Typembed_Resolver
         'twitch' => '~^https?://(?:(?:www\.)?twitch\.tv/(?:videos/(?<vod>\d+)|[a-z0-9_]+/clip/(?<channel_clip>[a-z0-9_-]+)|(?<channel>[a-z0-9_]+))|clips\.twitch\.tv/(?<clip>[a-z0-9_-]+))/?(?=$|[?#])~i',
     );
 
+    public static function providers()
+    {
+        $providers = self::$patterns;
+        unset($providers['b23']); // b23.tv resolves to Bilibili.
+        return array_map('strval', array_keys($providers));
+    }
+
     public static function wordpressHandlers()
     {
         $handlers = array();

@@ -9,7 +9,9 @@ use Typecho\Widget;
 use Typecho\Widget\Helper\Form;
 use Typecho\Widget\Helper\Form\Element\Text;
 use Typecho\Widget\Helper\Form\Element\Radio;
+use Typecho\Widget\Helper\Form\Element\Checkbox;
 use Typecho\Widget\Helper\Form\Element\Hidden;
+use Typecho\Widget\Helper\Layout;
 use Widget\Archive;
 use Widget\Options;
 use Widget\Plugins\Edit;
@@ -60,7 +62,7 @@ class Plugin implements PluginInterface{
         $media = \Typembed_Resolver::resolve($url, 'typecho', $settings, Options::alloc()->siteUrl);
         if ($media !== null) {
             // Older Typecho NetEase embeds kept the desktop width cap on mobile.
-            if ($media['provider'] === 'music163' && $settings['jump_play'] === '0') {
+            if ($media['provider'] === 'music163' && !in_array('music163', $settings['source_providers'], true)) {
                 $settings['mobile_width'] = $settings['width'] === 'auto' ? '100%' : $settings['width'];
             }
             return \Typembed_Player::render($media, $url, $settings, false, self::locale());
@@ -120,7 +122,15 @@ class Plugin implements PluginInterface{
         foreach (\Typembed_Settings::localizedFields($locale) as $key => $field) {
             list($label, , $choices, $description) = $field;
             $value = $settings[$key];
-            if ($choices === null) {
+            if ($key === 'source_providers') {
+                $form->addInput(new Hidden('source_providers_present', null, '1', ''));
+                $input = new class($key, $choices, $value, $label, $description) extends Checkbox {
+                    public function multiline(): Layout
+                    {
+                        return parent::multiline()->setAttribute('style', 'display:inline-flex;align-items:center;white-space:nowrap');
+                    }
+                };
+            } elseif ($choices === null) {
                 $input = new Text($key, null, $value, $label, $description);
             } else {
                 $input = new Radio($key, $choices, $value, $label, $description);
@@ -129,17 +139,25 @@ class Plugin implements PluginInterface{
             $form->addInput($input);
         }
         // Typecho 1.2 expects all saved fields to exist until the next save.
-        if ($options !== null && array_key_exists('typembed_code', $options->toArray())) {
-            $form->addInput(new Hidden('typembed_code', null, '', ''));
+        if ($options !== null) {
+            foreach (array('typembed_code', 'jump_play') as $legacyKey) {
+                if (array_key_exists($legacyKey, $options->toArray())) {
+                    $form->addInput(new Hidden($legacyKey, null, '', ''));
+                }
+            }
         }
     }
 
     public static function configHandle(array $submitted, bool $isInit){
         $current = self::settings();
         foreach ($current as $key => $value) {
-            if (isset($submitted[$key]) && is_scalar($submitted[$key])) {
+            if ($key !== 'source_providers' && isset($submitted[$key]) && is_scalar($submitted[$key])) {
                 $current[$key] = $submitted[$key];
             }
+        }
+        $source = \Typembed_Settings::submittedSourceProviders($submitted);
+        if ($source !== null) {
+            $current['source_providers'] = $source;
         }
         $settings = \Typembed_Settings::normalize($current, 'typecho');
         $db = Db::get();

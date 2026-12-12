@@ -141,6 +141,10 @@ check(strpos($html, '<iframe') !== false && strpos($html, '--typembed-height: 40
 check(strpos($html, 'class="typembed-tips tips"') === false, 'editor omits front-end tips');
 check(strpos(render($douyinUrl), 'width="324" height="720"') !== false, 'editor iframe has portrait dimensions even without front-end CSS');
 $editing = false;
+$saved_options['source_providers'] = array('spotify');
+new smartideo();
+check(strpos(render($spotify), '<iframe') === false, 'Selected Spotify links open the original site');
+check(strpos(render($douyinUrl), '<iframe') !== false, 'An unselected platform remains embedded even with a legacy enabled flag');
 $saved_options = false;
 new smartideo();
 check(strpos(render('https://youtu.be/A_ID-123'), 'class="typembed-wrap smartideo typembed-responsive"') !== false, 'fresh install uses shared responsive layout');

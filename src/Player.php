@@ -11,7 +11,7 @@ class Typembed_Player
     {
         $source = trim($source);
         $link = self::escape($source);
-        $jump = $settings['jump_play'] === '1' && !$preview;
+        $jump = !$preview && in_array($media['provider'], Typembed_Settings::sourceProviders($settings), true);
         $portrait = $jump ? null : ($media['portrait'] ?? null);
         if ($media['provider'] === 'douyin' && !$jump) {
             $portrait = array(self::PORTRAIT_WIDTH, self::PORTRAIT_HEIGHT);

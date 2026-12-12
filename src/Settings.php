@@ -1,12 +1,14 @@
 <?php
 
 require_once __DIR__ . '/Messages.php';
+require_once __DIR__ . '/Resolver.php';
 
 class Typembed_Settings
 {
     public static function fields()
     {
         $toggle = array('0' => 'off', '1' => 'on');
+        $providers = Typembed_Resolver::providers();
 
         return array(
             'layout' => array('responsive', array('responsive' => 'responsive', 'fixed' => 'fixed')),
@@ -14,7 +16,7 @@ class Typembed_Settings
             'height' => array('500px', null),
             'mobile_width' => array('100%', null),
             'mobile_height' => array('250px', null),
-            'jump_play' => array('0', $toggle),
+            'source_providers' => array(array(), array_combine($providers, $providers)),
             'tips_status' => array('0', $toggle),
             'tips_content' => array('', null),
             'tips_content_mobile' => array('', null),
@@ -59,7 +61,8 @@ class Typembed_Settings
             $settings[$key] = isset($stored[$key]) && is_scalar($stored[$key]) ? trim((string) $stored[$key]) : $field[0];
         }
 
-        foreach (array('jump_play', 'tips_status', 'youtube_nocookie') as $key) {
+        $settings['source_providers'] = self::sourceProviders($stored);
+        foreach (array('tips_status', 'youtube_nocookie') as $key) {
             $settings[$key] = $settings[$key] === '1' ? '1' : '0';
         }
         foreach (array('width', 'height', 'mobile_width', 'mobile_height') as $key) {
@@ -88,6 +91,33 @@ class Typembed_Settings
             }
         }
         return $settings;
+    }
+
+    public static function sourceProviders($settings)
+    {
+        $providers = Typembed_Resolver::providers();
+        if (!array_key_exists('source_providers', $settings)) {
+            return in_array($settings['jump_play'] ?? null, array('1', 1, true), true) ? $providers : array();
+        }
+
+        $selected = $settings['source_providers'];
+        if (!is_array($selected)) {
+            return array();
+        }
+        // Use the resolver's order and discard unknown, duplicate or malformed values.
+        return array_values(array_filter($providers, function ($provider) use ($selected) {
+            return in_array($provider, $selected, true);
+        }));
+    }
+
+    public static function submittedSourceProviders($submitted)
+    {
+        if (array_key_exists('source_providers', $submitted)
+            || ($submitted['source_providers_present'] ?? null) === '1') {
+            // A rendered checkbox group submits no values when all boxes are clear.
+            return self::sourceProviders(array('source_providers' => $submitted['source_providers'] ?? array()));
+        }
+        return isset($submitted['jump_play']) ? self::sourceProviders($submitted) : null;
     }
 
     public static function customAspectRatio($settings)
