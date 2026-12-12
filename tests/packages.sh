@@ -17,6 +17,7 @@ for package in Typembed smartideo; do
 done
 
 cat > "$scratch/expected" <<'FILES'
+Typembed/LICENSE
 Typembed/Plugin.php
 Typembed/README.md
 Typembed/src/Messages.php
@@ -25,6 +26,7 @@ Typembed/src/Resolver.php
 Typembed/src/Settings.php
 Typembed/src/messages.json
 Typembed/src/player.css
+smartideo/LICENSE
 smartideo/languages/smartideo-zh_CN.mo
 smartideo/languages/smartideo-zh_HK.mo
 smartideo/languages/smartideo-zh_TW.mo
@@ -42,8 +44,27 @@ smartideo/static/qrcode.jpg
 FILES
 (cd "$scratch/unpacked" && find . -type f -print | sed 's|^./||' | LC_ALL=C sort) > "$scratch/actual"
 diff -u "$scratch/expected" "$scratch/actual"
+cmp "$root/LICENSE" "$scratch/unpacked/Typembed/LICENSE"
+cmp "$root/LICENSE" "$scratch/unpacked/smartideo/LICENSE"
 diff -r "$root/src" "$scratch/unpacked/Typembed/src"
 diff -r "$scratch/unpacked/Typembed/src" "$scratch/unpacked/smartideo/src"
+
+typecho_readme="$scratch/unpacked/Typembed/README.md"
+wordpress_readme="$scratch/unpacked/smartideo/readme.txt"
+awk '/^Typembed 为 Typecho 和 WordPress/ { section = 1 } /^## 安装与升级$/ { exit } section && NF' "$typecho_readme" > "$scratch/typecho-description"
+awk '
+    /^Typembed 为 Typecho 和 WordPress/ { section = 1 }
+    /^= 详细介绍 =$/ { exit }
+    section && /^= .* =$/ { $0 = "## " substr($0, 3, length($0) - 4) }
+    section && NF
+' "$wordpress_readme" > "$scratch/wordpress-description"
+sed '/^$/d' "$root/platforms/readme-description.md" > "$scratch/expected-description"
+diff -u "$scratch/expected-description" "$scratch/typecho-description"
+diff -u "$scratch/expected-description" "$scratch/wordpress-description"
+awk '/^### 3\.0\.0$/ { section = 1 } section && /^- /' "$typecho_readme" > "$scratch/typecho-changelog"
+awk '/^= 3\.0\.0 =$/ { section = 1 } /^- Smartideo 更名/ { exit } section && /^- /' "$wordpress_readme" > "$scratch/wordpress-changelog"
+diff -u "$root/platforms/readme-changelog.md" "$scratch/typecho-changelog"
+diff -u "$root/platforms/readme-changelog.md" "$scratch/wordpress-changelog"
 
 # Rebuilding in the same directory must produce a fresh ZIP.
 sh "$root/scripts/build.sh" wordpress "$out"
@@ -68,4 +89,4 @@ if PATH="$scratch/bin:$PATH" sh "$root/scripts/build.sh" wordpress "$out"; then
 fi
 cmp "$scratch/before.zip" "$out/smartideo.zip"
 diff -r "$scratch/unpacked/smartideo" "$out/smartideo"
-echo 'Packages: ZIP integrity, install paths, file lists, shared resolver and rebuild rollback passed'
+echo 'Packages: ZIP integrity, install paths, file lists, shared code and readmes, and rebuild rollback passed'

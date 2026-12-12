@@ -7,6 +7,8 @@ Version: 3.0.0
 Stable tag: 3.0.0
 Author: Fens Liu
 Author URI: https://7yper.com/3639
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 Text Domain: smartideo
 Domain Path: /languages
 */

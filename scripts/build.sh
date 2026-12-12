@@ -11,11 +11,13 @@ platform=$1
 case "$platform" in
     typecho)
         package=Typembed
-        platform_files='Plugin.php README.md'
+        platform_files='Plugin.php'
+        readme=README.md
         ;;
     wordpress)
         package=smartideo
-        platform_files='smartideo.php smartideo-admin.php readme.txt static/qrcode.jpg'
+        platform_files='smartideo.php smartideo-admin.php static/qrcode.jpg'
+        readme=readme.txt
         ;;
     *)
         printf 'Unknown platform: %s\n' "$platform" >&2
@@ -52,6 +54,7 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 mkdir -p "$staging/src"
+cp "$root/LICENSE" "$staging/LICENSE"
 for file in Resolver.php Settings.php Player.php Messages.php messages.json player.css; do
     cp "$root/src/$file" "$staging/src/"
 done
@@ -59,6 +62,23 @@ for file in $platform_files; do
     mkdir -p "$staging/$(dirname "$file")"
     cp "$root/platforms/$platform/$file" "$staging/$file"
 done
+awk -v platform="$platform" -v description="$root/platforms/readme-description.md" -v changelog="$root/platforms/readme-changelog.md" '
+    function include(path,    line, status) {
+        while ((status = (getline line < path)) > 0) {
+            if (platform == "wordpress" && line ~ /^## /) {
+                line = "= " substr(line, 4) " ="
+            }
+            print line
+        }
+        close(path)
+        if (status < 0) {
+            exit 1
+        }
+    }
+    /^<!-- typembed-description -->$/ { include(description); next }
+    /^<!-- typembed-changelog -->$/ { include(changelog); next }
+    { print }
+' "$root/platforms/$platform/$readme" > "$staging/$readme"
 if [ "$platform" = wordpress ]; then
     python3 "$root/scripts/build-languages.py" "$root/src/messages.json" "$staging/languages"
 fi

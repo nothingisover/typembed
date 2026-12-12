@@ -5,36 +5,32 @@ Requires at least: 3.5.0
 Tested up to: 6.9.4
 Stable tag: 3.0.0
 License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
 Typembed 为 WordPress 文章嵌入视频和音乐播放器。
 
 == Description ==
 
-Typembed 为 WordPress 文章嵌入视频和音乐播放器，支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐、QQ 音乐、Spotify、Vimeo、SoundCloud、Apple Music、TikTok 和 Twitch。
-
-直接粘贴视频播放页完整的URL到编辑器（单独一行），就可以加载视频播放器。
-
-Spotify 支持单曲、专辑、歌单、艺人、单集播客及播客节目。请使用 `open.spotify.com` 完整地址。
+<!-- typembed-description -->
 
 = 详细介绍 =
+
 https://7yper.com/3639
+
+也可通过微信公众号 Typer 联系。
 
 == Installation ==
 
-1. 你可以在后台插件管理页面中直接搜索 `Typembed` 并安装
-2. 或者上传文件夹 `smartideo` 至 `/wp-content/plugins/` 目录
-3. 在插件管理页面中激活 Typembed
+1. 在 WordPress 后台的插件管理页面搜索 Typembed，或上传 `smartideo.zip` 安装。
+2. 在插件列表中启用 Typembed。
+3. 原 Smartideo 用户可直接通过现有更新渠道升级，沿用 `smartideo` 插件目录和已有配置。
 
 == Changelog ==
 
-= 请关注微信公众号：Typer 与我联系 =
-
 = 3.0.0 =
-* Smartideo 更名为 Typembed，沿用 smartideo 更新渠道和原有设置。
-* 与 Typecho 版共用链接解析、播放器样式和后台设置。
-* 支持 Dailymotion 和 youtu.be 链接，抖音采用自适应竖屏播放器。
-* 修复直接包含 BV 或 AV 编号的哔哩哔哩 b23.tv 链接。
+
+<!-- typembed-changelog -->
+- Smartideo 更名为 Typembed，沿用 `smartideo` 更新渠道。
 
 = 2.9.0 =
 * 支持 WordPress 6.9.4

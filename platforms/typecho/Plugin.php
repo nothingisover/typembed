@@ -25,6 +25,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) {
  * @package Typembed
  * @author Fengzi
  * @version 3.0.0
+ * @license GPL-2.0-or-later
  * @dependence 1.2.0-*
  * @link https://7yper.com/3636
  */

@@ -1,5 +1,19 @@
-# Typembed for Typecho
+# Typembed
 
-将 `Typembed` 目录放入 Typecho 的 `usr/plugins/`，然后在后台启用 Typembed。升级时沿用原插件目录，后台设置会继续读取原来的值。
+<!-- typembed-description -->
 
-文章里单独一行粘贴播放页链接即可嵌入。支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐、QQ 音乐、Spotify、Vimeo、SoundCloud、Apple Music、TikTok 和 Twitch。
+## 安装与升级
+
+1. 下载 `Typembed.zip`，解压后将 `Typembed` 目录放到 Typecho 的 `usr/plugins/`。
+2. 在后台的插件列表中启用 Typembed。
+3. 升级时替换原来的 `usr/plugins/Typembed/`，沿用现有配置。
+
+## 更新记录
+
+### 3.0.0
+
+<!-- typembed-changelog -->
+
+## 开源协议
+
+本安装包按 GNU 通用公共许可证第 2 版或后续版本（`GPL-2.0-or-later`）分发。详见 [LICENSE](LICENSE)。
