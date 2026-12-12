@@ -2,11 +2,13 @@
 /*
 Plugin Name: Typembed
 Plugin URI: https://7yper.com/3639
-Description: Typembed 为 WordPress 文章嵌入视频和音乐播放器，支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐和 QQ 音乐。
+Description: Embed video and music players in WordPress posts with Typembed.
 Version: 3.0.0
 Stable tag: 3.0.0
 Author: Fens Liu
 Author URI: https://7yper.com/3639
+Text Domain: smartideo
+Domain Path: /languages
 */
 
 define('SMARTIDEO_VERSION', '3.0.0');
@@ -30,6 +32,7 @@ class smartideo{
         $this->option = Typembed_Settings::normalize(get_option('smartideo_option'), 'wordpress');
 
         add_action('wp_enqueue_scripts', array($this, 'smartideo_scripts'));
+        add_action('init', array($this, 'load_textdomain'));
 
         wp_embed_unregister_handler('youku');
         wp_embed_unregister_handler('tudou');
@@ -108,7 +111,7 @@ class smartideo{
             }
         }
 
-        $embed = Typembed_Player::render($media, $url, $this->option, $this->edit);
+        $embed = Typembed_Player::render($media, $url, $this->option, $this->edit, null);
         return apply_filters('embed_' . $handler, $embed, $matches, $attr, $url, $rawattr);
     }
 
@@ -120,8 +123,13 @@ class smartideo{
         wp_enqueue_script('smartideo_js');
     }
 
+    public function load_textdomain(){
+        load_plugin_textdomain('smartideo', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    }
+
     public function admin_menu(){
-        add_plugins_page('Typembed 设置', 'Typembed 设置', 'manage_options', 'smartideo_settings', array($this, 'admin_settings'));
+        $title = Typembed_Messages::text('settings_title', null);
+        add_plugins_page($title, $title, 'manage_options', 'smartideo_settings', array($this, 'admin_settings'));
     }
 
     public function admin_settings(){

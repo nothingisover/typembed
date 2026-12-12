@@ -74,7 +74,7 @@ $jump = Typembed_Player::render($baseline, $youtube, $custom);
 assert_player(strpos($jump, '<iframe') === false && strpos($jump, 'href="' . $youtube . '"') !== false, 'Source mode skips iframe');
 assert_player(strpos($jump, 'class="typembed-play-button smartideo-play-button"') !== false, 'Shared source play icon and legacy alias');
 assert_player(strpos($jump, 'typembed-source-mode') !== false && strpos($jump, 'class="typembed-source-button"') !== false, 'Source call to action has its own layout');
-assert_player(strpos($jump, '前往源站播放') !== false && strpos($jump, 'typembed-source-external') === false, 'Source action has a visible label and no trailing icon');
+assert_player(strpos($jump, 'Watch on the original site') !== false && strpos($jump, 'typembed-source-external') === false, 'Source action has a visible label and no trailing icon');
 assert_player(strpos($jump, '&quot;source&quot; &lt;a&gt;') !== false && strpos($jump, 'Mobile tip') !== false, 'Source playback still shows enabled tips');
 $custom['tips_status'] = '0';
 assert_player(strpos(Typembed_Player::render($baseline, $youtube, $custom), 'class="typembed-tips tips"') === false, 'Disabled tips remain hidden in source mode');

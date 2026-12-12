@@ -10,7 +10,7 @@ function plugin_fixture($platform, $filename)
     unlink($fixture);
     mkdir($fixture);
     mkdir($fixture . '/src');
-    $shared = array('Resolver.php', 'Settings.php', 'Player.php', 'player.css');
+    $shared = array('Resolver.php', 'Settings.php', 'Player.php', 'Messages.php', 'messages.json', 'player.css');
     foreach ($shared as $file) {
         copy("$root/src/$file", "$fixture/src/$file");
     }

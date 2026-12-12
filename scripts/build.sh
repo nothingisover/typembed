@@ -52,13 +52,16 @@ trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
 mkdir -p "$staging/src"
-for file in Resolver.php Settings.php Player.php player.css; do
+for file in Resolver.php Settings.php Player.php Messages.php messages.json player.css; do
     cp "$root/src/$file" "$staging/src/"
 done
 for file in $platform_files; do
     mkdir -p "$staging/$(dirname "$file")"
     cp "$root/platforms/$platform/$file" "$staging/$file"
 done
+if [ "$platform" = wordpress ]; then
+    python3 "$root/scripts/build-languages.py" "$root/src/messages.json" "$staging/languages"
+fi
 
 (cd "$lock" && zip -q -X -r "$package.zip" "$package")
 

@@ -11,6 +11,7 @@ use Typecho\Widget\Helper\Form\Element\Text;
 use Typecho\Widget\Helper\Form\Element\Radio;
 use Typecho\Widget\Helper\Form\Element\Hidden;
 use Widget\Archive;
+use Widget\Options;
 use Widget\Plugins\Edit;
 
 if (!defined('__TYPECHO_ROOT_DIR__')) {
@@ -58,7 +59,7 @@ class Plugin implements PluginInterface{
         $settings = self::settings();
         $media = \Typembed_Resolver::resolve($url, 'typecho', $settings);
         if ($media !== null) {
-            return \Typembed_Player::render($media, $url, $settings);
+            return \Typembed_Player::render($media, $url, $settings, false, self::locale());
         }
         if (!empty($matches['anchor'])) {
             return $matches[0];
@@ -80,6 +81,10 @@ class Plugin implements PluginInterface{
         $options = self::storedOptions();
         $stored = is_callable(array($options, 'toArray')) ? $options->toArray() : (array) $options;
         return \Typembed_Settings::normalize($stored, 'typecho');
+    }
+
+    private static function locale(){
+        return \Typembed_Messages::typechoLocale(Options::alloc()->lang);
     }
 
     /**
@@ -107,20 +112,21 @@ class Plugin implements PluginInterface{
             // values on the in-memory config object without writing to the DB.
             $options->setDefault($settings, true);
         }
-        foreach (\Typembed_Settings::fields() as $key => $field) {
+        $locale = self::locale();
+        foreach (\Typembed_Settings::localizedFields($locale) as $key => $field) {
             list($label, , $choices, $description) = $field;
             $value = $settings[$key];
             if ($choices === null) {
-                $input = new Text($key, null, $value, _t($label), _t($description));
+                $input = new Text($key, null, $value, $label, $description);
             } else {
-                $input = new Radio($key, array_map('_t', $choices), $value, _t($label), _t($description));
-                $input->addRule('enum', _t('请选择有效的设置值'), array_keys($choices));
+                $input = new Radio($key, $choices, $value, $label, $description);
+                $input->addRule('enum', \Typembed_Messages::text('invalid_setting', $locale), array_keys($choices));
             }
             $form->addInput($input);
         }
         // Typecho 1.2 expects all saved fields to exist until the next save.
         if ($options !== null && array_key_exists('typembed_code', $options->toArray())) {
-            $form->addInput(new Hidden('typembed_code', null, '', _t('')));
+            $form->addInput(new Hidden('typembed_code', null, '', ''));
         }
     }
 
@@ -143,7 +149,7 @@ class Plugin implements PluginInterface{
         // Typecho's native option encoding changed from PHP serialization to JSON in 1.3.
         $value = version_compare(Common::VERSION, '1.3.0', '<') ? serialize($settings) : json_encode($settings);
         if ($value === false) {
-            throw new Exception(_t('无法保存播放器设置'));
+            throw new Exception(\Typembed_Messages::text('save_error', self::locale()));
         }
         $db->query($db->update('table.options')->rows(array('value' => $value))->where('name = ?', $name)->where('user = ?', 0));
     }

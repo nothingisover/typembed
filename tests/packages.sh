@@ -19,16 +19,24 @@ done
 cat > "$scratch/expected" <<'FILES'
 Typembed/Plugin.php
 Typembed/README.md
+Typembed/src/Messages.php
 Typembed/src/Player.php
 Typembed/src/Resolver.php
 Typembed/src/Settings.php
+Typembed/src/messages.json
 Typembed/src/player.css
+smartideo/languages/smartideo-zh_CN.mo
+smartideo/languages/smartideo-zh_HK.mo
+smartideo/languages/smartideo-zh_TW.mo
+smartideo/languages/strings.php
 smartideo/readme.txt
 smartideo/smartideo-admin.php
 smartideo/smartideo.php
+smartideo/src/Messages.php
 smartideo/src/Player.php
 smartideo/src/Resolver.php
 smartideo/src/Settings.php
+smartideo/src/messages.json
 smartideo/src/player.css
 smartideo/static/qrcode.jpg
 FILES

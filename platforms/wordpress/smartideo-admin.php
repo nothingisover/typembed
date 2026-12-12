@@ -5,17 +5,17 @@ class smartideo_admin
     public function __construct()
     {
         if (!current_user_can('update_core')) {
-            echo '<p>没有权限！</p>';
+            echo '<p>' . esc_html(Typembed_Messages::text('permission_denied', null)) . '</p>';
             return;
         }
 
         $stored = get_option('smartideo_option');
         $stored = is_array($stored) ? $stored : array();
-        $fields = Typembed_Settings::fields();
+        $fields = Typembed_Settings::localizedFields(null);
         $current = Typembed_Settings::normalize($stored, 'wordpress');
-        if (isset($_POST['smartideo_submit']) && $_POST['smartideo_submit'] === '保存') {
+        if (isset($_POST['smartideo_submit']) && $_POST['smartideo_submit'] === '1') {
             if (empty($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'])) {
-                echo '<p>保存失败，请重试！</p>';
+                echo '<p>' . esc_html(Typembed_Messages::text('save_retry', null)) . '</p>';
                 return;
             }
 
@@ -37,7 +37,8 @@ class smartideo_admin
             update_option('smartideo_option', $current);
         }
 
-        echo '<div class="wrap"><h1>Typembed 设置</h1><form action="" method="post">'
+        echo '<div class="wrap"><h1>' . esc_html(Typembed_Messages::text('settings_title', null)) . '</h1>'
+            . '<form action="" method="post"><input type="hidden" name="smartideo_submit" value="1" />'
             . '<input type="hidden" name="nonce" value="' . esc_attr(wp_create_nonce()) . '" />'
             . '<table class="form-table" role="presentation"><tbody>';
         foreach ($fields as $key => $field) {
@@ -57,7 +58,8 @@ class smartideo_admin
             }
             echo '<p class="description">' . esc_html($description) . '</p></td></tr>';
         }
-        echo '</tbody></table><p class="submit"><input type="submit" name="smartideo_submit" value="保存"'
+        echo '</tbody></table><p class="submit"><input type="submit" value="'
+            . esc_attr(Typembed_Messages::text('save', null)) . '"'
             . ' class="button button-primary" /></p></form></div>';
     }
 }

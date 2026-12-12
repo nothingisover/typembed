@@ -43,6 +43,15 @@ namespace Typecho {
 
 namespace Widget {
     class Archive {}
+    class Options
+    {
+        public static $locale;
+
+        public static function alloc()
+        {
+            return (object) array('lang' => self::$locale);
+        }
+    }
 }
 
 namespace {
@@ -116,12 +125,17 @@ namespace {
     \Typecho\Widget::$options->jump_play = 1;
     $jump = call_user_func($content, $qq, $archive, null);
     contains($jump, 'href="https://v.qq.com/x/cover/test.html?from=share&amp;vid=k0123"');
+    contains($jump, '前往源站播放');
     if (strpos($jump, '<iframe') !== false) {
         throw new \RuntimeException('Source playback must not render an iframe');
     }
     $douyinJump = call_user_func($content, $douyin, $archive, null);
     contains($douyinJump, '--typembed-ratio: 640/360;');
     contains($douyinJump, 'href="https://www.douyin.com/video/1234"');
+    \Widget\Options::$locale = 'zh_HK';
+    contains(call_user_func($content, $youtube, $archive, null), '前往原網站播放');
+    \Widget\Options::$locale = 'en_US';
+    contains(call_user_func($content, $youtube, $archive, null), 'Watch on the original site');
     \Typecho\Widget::$options = (object) array();
     contains(call_user_func($content, $youtube, $archive, null), 'class="typembed-wrap smartideo typembed-responsive"');
     echo "Typecho: content, excerpt, fallback and legacy options passed\n";

@@ -18,6 +18,12 @@ sh scripts/build.sh wordpress dist
 
 安装包和对应的解压目录都位于 `dist/`。共享解析器、播放器和后台字段定义在 `src/`，两套适配层在 `platforms/`。测试命令为 `php tests/player.php`、`php tests/resolve.php`、`php tests/typecho.php`、`php tests/wordpress.php` 和 `sh tests/packages.sh`。
 
+## 界面语言
+
+Typembed 支持简体中文、繁体中文和英文。Typecho 跟随站点语言，未设置时使用简体中文。WordPress 前台跟随站点语言，后台跟随管理员的个人语言设置。台湾与香港共用繁体译文。已有自定义播放提示会原样保留。
+
+两版的文案集中在 `src/messages.json`。构建 WordPress 安装包需要 Python 3，它会生成 `smartideo` 翻译域的语言文件及供 WordPress.org 提取的英语原文。Typecho 从同一份文案表读取译文。
+
 ## 发布
 
 1. 在 Typembed 发行标签构建两个安装包。将 `Typembed.zip` 附到 Typembed GitHub Release。

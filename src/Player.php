@@ -7,7 +7,7 @@ class Typembed_Player
     const PORTRAIT_WIDTH = 324;
     const PORTRAIT_HEIGHT = 720;
 
-    public static function render($media, $source, $settings, $preview = false)
+    public static function render($media, $source, $settings, $preview = false, $locale = 'en_US')
     {
         $source = trim($source);
         $link = self::escape($source);
@@ -19,13 +19,16 @@ class Typembed_Player
         if ($jump) {
             $body = '<a class="typembed-source smartideo-play-link" href="' . $link
                 . '" target="_blank" rel="noopener"><span class="typembed-source-button">'
-                . '<span class="typembed-play-button smartideo-play-button" aria-hidden="true"></span>前往源站播放</span></a>';
+                . '<span class="typembed-play-button smartideo-play-button" aria-hidden="true"></span>'
+                . self::escape(Typembed_Messages::text('play_original', $locale)) . '</span></a>';
         } else {
             $size = $portrait
                 ? ' width="' . self::PORTRAIT_WIDTH . '" height="' . self::PORTRAIT_HEIGHT . '"'
                 : ' width="100%" height="100%"';
+            $provider = Typembed_Messages::text($media['provider'], $locale);
+            $title = sprintf(Typembed_Messages::text('player_title', $locale), $provider);
             $body = '<iframe src="' . self::escape($media['embed_url']) . '" title="'
-                . self::escape($media['provider']) . ' 播放器"' . $size
+                . self::escape($title) . '"' . $size
                 . ' loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation"'
                 . ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
         }
