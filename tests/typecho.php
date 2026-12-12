@@ -86,7 +86,12 @@ namespace {
     contains($video, '--typembed-ratio: 640/360;');
     contains($video, '--typembed-mobile-width: 95%;');
     contains($video, '--typembed-mobile-height: 220px;');
-    contains(call_user_func($excerpt, '', $archive, $qq), 'vid=k0123');
+    $excerptHtml = call_user_func($excerpt, '', $archive, $qq . '<p>Text after the player.</p>');
+    contains($excerptHtml, 'vid=k0123');
+    contains($excerptHtml, '<style>');
+    if (strip_tags($excerptHtml) !== 'Text after the player.') {
+        throw new \RuntimeException('Plain text excerpts must exclude the player stylesheet');
+    }
 
     $douyin = '<p><a href="https://www.douyin.com/video/1234">https://www.douyin.com/video/1234</a></p>';
     $portrait = call_user_func($content, $douyin, $archive, null);
@@ -99,6 +104,16 @@ namespace {
     $music = call_user_func($content, '<p>https://y.qq.com/n/ryqq/songDetail/1234</p>', $archive, null);
     contains($music, 'songid=1234');
     contains($music, '--typembed-height: 66px;');
+    contains($music, '--typembed-mobile-width: 95%;');
+    $netease = '<p>https://music.163.com/#/song?id=347230</p>';
+    $music = call_user_func($content, $netease, $archive, null);
+    contains($music, '--typembed-mobile-width: 640px;');
+    contains($music, '--typembed-mobile-height: 110px;');
+    \Typecho\Widget::$options->layout = 'fixed';
+    \Typecho\Widget::$options->width = 'auto';
+    contains(call_user_func($content, $netease, $archive, null), '--typembed-mobile-width: 100%;');
+    unset(\Typecho\Widget::$options->layout);
+    \Typecho\Widget::$options->width = '640';
     contains(call_user_func($content, '<p>https://v.youku.com/video?vid=XYz==</p>', $archive, null), '/embed/XYz==');
 
     $text = '<p>More about <a href="https://www.douyin.com/video/1234">this clip</a>.</p>';

@@ -46,8 +46,10 @@ class Typembed_Player
             }
         }
 
+        // CSS accepts these markers at stylesheet level, and strip_tags() removes the whole HTML comment.
         return '<div class="' . $classes . '"' . ($style === '' ? '' : ' style="' . self::escape($style) . '"')
-            . '><div class="typembed-player player">' . $body . '</div>' . $tips . '<style>' . self::styles() . '</style></div>';
+            . '><div class="typembed-player player">' . $body . '</div>' . $tips
+            . "<style><!--\n" . self::styles() . "\n--></style></div>";
     }
 
     private static function layout($media, $settings, $portrait, $jump, &$classes)

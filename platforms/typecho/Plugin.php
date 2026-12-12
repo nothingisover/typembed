@@ -59,6 +59,10 @@ class Plugin implements PluginInterface{
         $settings = self::settings();
         $media = \Typembed_Resolver::resolve($url, 'typecho', $settings);
         if ($media !== null) {
+            // Older Typecho NetEase embeds kept the desktop width cap on mobile.
+            if ($media['provider'] === 'music163' && $settings['jump_play'] === '0') {
+                $settings['mobile_width'] = $settings['width'] === 'auto' ? '100%' : $settings['width'];
+            }
             return \Typembed_Player::render($media, $url, $settings, false, self::locale());
         }
         if (!empty($matches['anchor'])) {

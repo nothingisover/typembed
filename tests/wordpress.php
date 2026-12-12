@@ -101,6 +101,7 @@ $mobile = true;
 $html = render('https://youtu.be/A_ID-123');
 check(strpos($html, '--typembed-mobile-width: 95%;') !== false && strpos($html, '--typembed-mobile-height: 225px;') !== false, 'legacy mobile sizing');
 check(strpos(render('https://y.qq.com/n/ryqq/songDetail/1234'), '--typembed-height: 66px;') !== false, 'legacy music height');
+check(strpos(render('https://music.163.com/#/song?id=347230'), '--typembed-mobile-width: 95%;') !== false, 'WordPress NetEase uses its configured mobile width');
 
 $douyinUrl = 'https://www.douyin.com/video/7717244858222024118';
 $douyinModal = 'https://www.douyin.com/discover?modal_id=7717244858222024118';
