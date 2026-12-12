@@ -19,6 +19,7 @@ class Typembed_Resolver
         'music163' => '~^https?://music\.163\.com/(?:#/)?song(?:\?(?:[^#&]+&)*id=(?<video_id>\d+)|/(?<video_id2>\d+))(?=$|[/?&#])~i',
         'musicqq' => '~^https?://y\.qq\.com/n/(?:ryqq|yqq)/(?:songDetail|song)/(?<video_id>\d+)(?:\.html)?(?=$|[/?#])~i',
         'dailymotion' => '~^https?://www\.dailymotion\.com/video/(?<video_id>[a-z0-9_=\-]+)(?=$|[/?#])~i',
+        'spotify' => '~^https?://open\.spotify\.com/(?:intl-[a-z]{2}(?:-[a-z]{2})?/)?(?:embed/)?(?<kind>track|album|playlist|artist|episode|show)/(?<video_id>[a-z0-9]{22})/?(?=$|[?#])~i',
     );
 
     public static function wordpressHandlers()
@@ -115,6 +116,14 @@ class Typembed_Resolver
             case 'dailymotion':
                 $url = 'https://www.dailymotion.com/embed/video/' . $matches['video_id'];
                 break;
+            case 'spotify':
+                $kind = strtolower($matches['kind']);
+                return array(
+                    'provider' => $provider,
+                    'embed_url' => $scheme . 'open.spotify.com/embed/' . $kind . '/' . $matches['video_id'],
+                    'media_type' => 'music',
+                    'height' => in_array($kind, array('track', 'episode'), true) ? '152px' : '352px',
+                );
         }
 
         return array('provider' => $provider, 'embed_url' => $url, 'media_type' => $type);

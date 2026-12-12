@@ -93,6 +93,10 @@ class smartideo{
         return $this->embed_media('dailymotion', $matches, $attr, $url, $rawattr);
     }
 
+    public function smartideo_embed_handler_spotify( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('spotify', $matches, $attr, $url, $rawattr);
+    }
+
     private function embed_media($handler, $matches, $attr, $url, $rawattr){
         $media = Typembed_Resolver::resolve($url, 'wordpress', $this->option);
         if ($media === null) {

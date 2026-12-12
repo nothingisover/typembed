@@ -11,9 +11,11 @@ Typembed 为 WordPress 文章嵌入视频和音乐播放器。
 
 == Description ==
 
-Typembed 为 WordPress 文章嵌入视频和音乐播放器，支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐和 QQ 音乐。
+Typembed 为 WordPress 文章嵌入视频和音乐播放器，支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐、QQ 音乐和 Spotify。
 
 直接粘贴视频播放页完整的URL到编辑器（单独一行），就可以加载视频播放器。
+
+Spotify 支持单曲、专辑、歌单、艺人、单集播客及播客节目。请使用 `open.spotify.com` 完整地址。
 
 = 详细介绍 =
 https://7yper.com/3639

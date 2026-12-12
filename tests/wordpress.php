@@ -93,6 +93,9 @@ check($filter_call[2][0] === 'https://my.tv.sohu.com/us/12/34', 'legacy Sohu ful
 check(render('https://music.163.com/song') === false, 'unknown media falls back to WordPress');
 check($smartideo->smartideo_embed_handler_music163(array(), array(), 'https://music.163.com/song', array()) === false, 'handler lets WordPress continue after failed resolution');
 check(strpos(render('https://www.dailymotion.com/video/x9abc'), '/embed/video/x9abc') !== false, 'Dailymotion via native handler');
+$spotify = 'https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5';
+check(strpos(render(" \n" . $spotify . " \n"), 'src="https://open.spotify.com/embed/episode/7makk4oTQel546B0PZlDM5"') !== false, 'Spotify via padded native embed');
+check($filter_call[0] === 'embed_spotify', 'Spotify uses the standard plugin hook');
 $html = render('https://youtu.be/A_ID-123');
 check(strpos($html, 'https://www.youtube-nocookie.com/embed/A_ID-123') !== false, 'privacy mode for youtu.be');
 check(strpos($html, '--typembed-width: 640px;') !== false && strpos($html, '--typembed-height: 400px;') !== false, 'legacy desktop sizing');
@@ -118,6 +121,7 @@ new smartideo();
 $html = render('https://youtu.be/A_ID-123');
 check(strpos($html, '<iframe') === false && strpos($html, 'href="https://youtu.be/A_ID-123"') !== false, 'legacy source playback');
 check(strpos($html, 'class="typembed-tips tips"') !== false && strpos($html, 'Open on mobile') !== false, 'WordPress source mode still shows enabled tips');
+check(strpos(render($spotify), 'href="' . $spotify . '"') !== false, 'Spotify retains source playback mode');
 $html = render($douyinUrl);
 check(strpos($html, '<iframe') === false && strpos($html, 'href="' . $douyinUrl . '"') !== false, 'Douyin preserves source playback');
 $editing = true;

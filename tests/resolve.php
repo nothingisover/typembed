@@ -44,6 +44,12 @@ $cases = array(
     array('music163', 'https://music.163.com/song?id=1234', 'id=1234'),
     array('musicqq', 'https://y.qq.com/n/ryqq/songDetail/1234', 'songid=1234'),
     array('musicqq', 'https://y.qq.com/n/yqq/song/1234.html', 'songid=1234'),
+    array('spotify', 'https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ?si=shared', 'https://open.spotify.com/embed/track/0Lr4kGOYn9l83EjuK6cZFQ'),
+    array('spotify', 'https://open.spotify.com/intl-pt-br/album/0Lr4kGOYn9l83EjuK6cZFQ/', '/embed/album/0Lr4kGOYn9l83EjuK6cZFQ'),
+    array('spotify', 'https://open.spotify.com/playlist/0Lr4kGOYn9l83EjuK6cZFQ', '/embed/playlist/0Lr4kGOYn9l83EjuK6cZFQ'),
+    array('spotify', 'https://open.spotify.com/artist/0Lr4kGOYn9l83EjuK6cZFQ', '/embed/artist/0Lr4kGOYn9l83EjuK6cZFQ'),
+    array('spotify', 'https://open.spotify.com/embed/episode/7makk4oTQel546B0PZlDM5?utm_source=generator', '/embed/episode/7makk4oTQel546B0PZlDM5'),
+    array('spotify', 'https://open.spotify.com/show/0Lr4kGOYn9l83EjuK6cZFQ', '/embed/show/0Lr4kGOYn9l83EjuK6cZFQ'),
 );
 
 foreach (array('typecho', 'wordpress') as $platform) {
@@ -52,7 +58,7 @@ foreach (array('typecho', 'wordpress') as $platform) {
         $result = Typembed_Resolver::resolve($url, $platform);
         verify($result !== null, "$platform handles $url");
         verify($result['provider'] === $provider, "$platform provider for $url");
-        $type = strpos($provider, 'music') === 0 ? 'music' : 'video';
+        $type = strpos($provider, 'music') === 0 || $provider === 'spotify' ? 'music' : 'video';
         verify($result['media_type'] === $type, "$platform media type for $url");
         verify(strpos($result['embed_url'], $fragment) !== false, "$platform player URL for $url");
         verify($result === Typembed_Resolver::resolve($url, 'typecho'), "Unified player URL for $url");
@@ -67,6 +73,11 @@ foreach (array('typecho', 'wordpress') as $platform) {
         'https://b23.tv/Short1',
         'https://www.bilibili.com/video/av',
         'https://www.bilibili.com/video/av123xyz',
+        'https://spotify.link/example',
+        'https://open.spotify.com.evil.test/track/0Lr4kGOYn9l83EjuK6cZFQ',
+        'https://open.spotify.com/track/not-a-spotify-id',
+        'https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ/extra',
+        'https://open.spotify.com/user/0Lr4kGOYn9l83EjuK6cZFQ',
     ) as $url) {
         verify(Typembed_Resolver::resolve($url, $platform) === null, "$platform declines $url");
     }

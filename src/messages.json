@@ -31,6 +31,7 @@
   "permission_denied": ["You do not have permission to change these settings.", "没有权限！", "你沒有變更這些設定的權限。"],
   "save": ["Save", "保存", "儲存"],
   "play_original": ["Watch on the original site", "前往源站播放", "前往原網站播放"],
+  "listen_original": ["Listen on the original site", "前往源站收听", "前往原網站收聽"],
   "player_title": ["%s player", "%s 播放器", "%s 播放器"],
   "youtube": ["YouTube", "YouTube", "YouTube"],
   "bilibili": ["Bilibili", "哔哩哔哩", "嗶哩嗶哩"],
@@ -42,5 +43,6 @@
   "acfun": ["AcFun", "AcFun", "AcFun"],
   "56": ["56 Video", "56 视频", "56 影片"],
   "music163": ["NetEase Cloud Music", "网易云音乐", "網易雲音樂"],
-  "musicqq": ["QQ Music", "QQ 音乐", "QQ 音樂"]
+  "musicqq": ["QQ Music", "QQ 音乐", "QQ 音樂"],
+  "spotify": ["Spotify", "Spotify", "Spotify"]
 }

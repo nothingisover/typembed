@@ -17,20 +17,27 @@ class Typembed_Player
         $style = self::layout($media, $settings, $portrait, $jump, $classes);
 
         if ($jump) {
+            $label = self::escape(Typembed_Messages::text('play_original', $locale));
+            if ($media['media_type'] === 'music') {
+                $name = self::escape(Typembed_Messages::text($media['provider'], $locale));
+                $action = self::escape(Typembed_Messages::text('listen_original', $locale));
+                $label = '<span class="typembed-source-copy"><strong>' . $name . '</strong><span>' . $action . '</span></span>';
+            }
             $body = '<a class="typembed-source smartideo-play-link" href="' . $link
                 . '" target="_blank" rel="noopener"><span class="typembed-source-button">'
                 . '<span class="typembed-play-button smartideo-play-button" aria-hidden="true"></span>'
-                . self::escape(Typembed_Messages::text('play_original', $locale)) . '</span></a>';
+                . $label . '</span></a>';
         } else {
             $size = $portrait
                 ? ' width="' . self::PORTRAIT_WIDTH . '" height="' . self::PORTRAIT_HEIGHT . '"'
                 : ' width="100%" height="100%"';
             $provider = Typembed_Messages::text($media['provider'], $locale);
             $title = sprintf(Typembed_Messages::text('player_title', $locale), $provider);
+            $permissions = $media['provider'] === 'spotify' ? ' allow="encrypted-media; picture-in-picture"' : '';
             $body = '<iframe src="' . self::escape($media['embed_url']) . '" title="'
                 . self::escape($title) . '"' . $size
                 . ' loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation"'
-                . ' referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+                . ' referrerpolicy="strict-origin-when-cross-origin"' . $permissions . ' allowfullscreen></iframe>';
         }
 
         $tips = '';
@@ -68,10 +75,15 @@ class Typembed_Player
         $mobile_height = Typembed_Settings::cssLength($settings['mobile_height']);
         $ratio_css = '';
 
-        if (!$jump && $media['media_type'] === 'music') {
+        if ($media['media_type'] === 'music') {
             $classes .= ' typembed-music';
-            $height = $media['provider'] === 'musicqq' ? '66px' : '110px';
-            $mobile_height = $height;
+            if ($jump) {
+                $height = '84px';
+                $mobile_height = '76px';
+            } else {
+                $height = $media['height'] ?? ($media['provider'] === 'musicqq' ? '66px' : '110px');
+                $mobile_height = $height;
+            }
         } elseif ($settings['layout'] === 'responsive') {
             $classes .= ' typembed-responsive';
             $ratio = Typembed_Settings::customAspectRatio($settings);

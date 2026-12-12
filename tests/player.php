@@ -54,6 +54,13 @@ $portrait = Typembed_Player::render(Typembed_Resolver::resolve($douyin, 'wordpre
 assert_player(strpos($portrait, 'width="324" height="720"') !== false && strpos($portrait, 'typembed-portrait') !== false, 'Portrait dimensions and CSS');
 $music = 'https://y.qq.com/n/ryqq/songDetail/102065756';
 assert_player(strpos(Typembed_Player::render(Typembed_Resolver::resolve($music, 'wordpress'), $music, $wp), '--typembed-height: 66px;') !== false, 'Shared QQ Music height');
+foreach (array('track' => 152, 'episode' => 152, 'album' => 352, 'playlist' => 352, 'artist' => 352, 'show' => 352) as $kind => $height) {
+    $url = 'https://open.spotify.com/' . $kind . '/0Lr4kGOYn9l83EjuK6cZFQ';
+    $result = Typembed_Resolver::resolve($url, 'typecho');
+    $html = Typembed_Player::render($result, $url, $tc);
+    assert_player(strpos($html, '--typembed-mobile-height: ' . $height . 'px;') !== false, 'Spotify ' . $kind . ' player height');
+    assert_player(strpos($html, 'allow="encrypted-media; picture-in-picture"') !== false, 'Spotify iframe permissions');
+}
 
 $custom = Typembed_Settings::normalize(array(
     'layout' => 'fixed',
@@ -76,6 +83,19 @@ assert_player(strpos($jump, 'class="typembed-play-button smartideo-play-button"'
 assert_player(strpos($jump, 'typembed-source-mode') !== false && strpos($jump, 'class="typembed-source-button"') !== false, 'Source call to action has its own layout');
 assert_player(strpos($jump, 'Watch on the original site') !== false && strpos($jump, 'typembed-source-external') === false, 'Source action has a visible label and no trailing icon');
 assert_player(strpos($jump, '&quot;source&quot; &lt;a&gt;') !== false && strpos($jump, 'Mobile tip') !== false, 'Source playback still shows enabled tips');
+foreach (array(
+    'https://open.spotify.com/track/0Lr4kGOYn9l83EjuK6cZFQ' => 'Spotify',
+    'https://music.163.com/#/song?id=347230' => 'NetEase Cloud Music',
+    $music => 'QQ Music',
+) as $url => $name) {
+    $media = Typembed_Resolver::resolve($url, 'typecho');
+    $audioJump = Typembed_Player::render($media, $url, $custom);
+    assert_player(strpos($audioJump, 'typembed-source-mode typembed-music') !== false, 'Music uses the compact source card');
+    assert_player(strpos($audioJump, '--typembed-width: 640px; --typembed-mobile-width: 93%;') !== false, 'Music source cards honor configured widths');
+    assert_player(strpos($audioJump, '--typembed-height: 84px; --typembed-mobile-height: 76px;') !== false, 'Compact music source heights');
+    assert_player(strpos($audioJump, '<strong>' . $name . '</strong><span>Listen on the original site') !== false, 'Music source names its destination and action');
+    assert_player(strpos($audioJump, '<iframe') === false && strpos($audioJump, 'Mobile tip') !== false, 'Music source keeps tips and omits the iframe');
+}
 $custom['tips_status'] = '0';
 assert_player(strpos(Typembed_Player::render($baseline, $youtube, $custom), 'class="typembed-tips tips"') === false, 'Disabled tips remain hidden in source mode');
 $bad = Typembed_Settings::normalize(array('layout' => 'fixed', 'width' => '640px;position:fixed'), 'typecho');

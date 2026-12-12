@@ -115,6 +115,10 @@ namespace {
     unset(\Typecho\Widget::$options->layout);
     \Typecho\Widget::$options->width = '640';
     contains(call_user_func($content, '<p>https://v.youku.com/video?vid=XYz==</p>', $archive, null), '/embed/XYz==');
+    $spotify = 'https://open.spotify.com/intl-de/track/0Lr4kGOYn9l83EjuK6cZFQ?si=shared';
+    $spotifyHtml = call_user_func($content, '<p><a href="' . $spotify . '">' . $spotify . '</a></p>', $archive, null);
+    contains($spotifyHtml, 'src="https://open.spotify.com/embed/track/0Lr4kGOYn9l83EjuK6cZFQ"');
+    contains($spotifyHtml, 'title="Spotify 播放器"');
 
     $text = '<p>More about <a href="https://www.douyin.com/video/1234">this clip</a>.</p>';
     if (call_user_func($content, $text, $archive, null) !== $text) {
@@ -147,6 +151,7 @@ namespace {
     $douyinJump = call_user_func($content, $douyin, $archive, null);
     contains($douyinJump, '--typembed-ratio: 640/360;');
     contains($douyinJump, 'href="https://www.douyin.com/video/1234"');
+    contains(call_user_func($content, '<p>' . $spotify . '</p>', $archive, null), 'href="' . $spotify . '"');
     \Widget\Options::$locale = 'zh_HK';
     contains(call_user_func($content, $youtube, $archive, null), '前往原網站播放');
     \Widget\Options::$locale = 'en_US';
