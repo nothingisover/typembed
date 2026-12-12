@@ -1,0 +1,131 @@
+<?php
+/*
+Plugin Name: Typembed
+Plugin URI: https://7yper.com/3639
+Description: Typembed 为 WordPress 文章嵌入视频和音乐播放器，支持 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐和 QQ 音乐。
+Version: 3.0.0
+Stable tag: 3.0.0
+Author: Fens Liu
+Author URI: https://7yper.com/3639
+*/
+
+define('SMARTIDEO_VERSION', '3.0.0');
+define('SMARTIDEO_URL', plugins_url('', __FILE__));
+define('SMARTIDEO_PATH', dirname( __FILE__ ));
+
+require_once dirname(__FILE__) . '/src/Resolver.php';
+require_once dirname(__FILE__) . '/src/Player.php';
+
+$smartideo = new smartideo();
+
+class smartideo{
+    private $edit = false;
+    private $option = array();
+    public function __construct(){
+        if(is_admin()){
+            add_action('admin_menu', array($this, 'admin_menu'));
+            $this->edit = true;
+        }
+
+        $this->option = Typembed_Settings::normalize(get_option('smartideo_option'), 'wordpress');
+
+        add_action('wp_enqueue_scripts', array($this, 'smartideo_scripts'));
+
+        wp_embed_unregister_handler('youku');
+        wp_embed_unregister_handler('tudou');
+        wp_embed_unregister_handler('56com');
+        wp_embed_unregister_handler('youtube');
+
+        foreach (Typembed_Resolver::wordpressHandlers() as $id => $pattern) {
+            $provider = substr($id, strlen('smartideo_'));
+            wp_embed_register_handler($id, $pattern, array($this, 'smartideo_embed_handler_' . $provider));
+        }
+    }
+
+    public function smartideo_embed_handler_youtube( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('youtube', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_b23( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('b23', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_bilibili( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('bilibili', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_douyin( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('douyin', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_youku( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('youku', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_qq( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('qq', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_sohu( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('sohu', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_acfun( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('acfun', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_56( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('56', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_music163( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('music163', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_musicqq( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('musicqq', $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_embed_handler_dailymotion( $matches, $attr, $url, $rawattr ) {
+        return $this->embed_media('dailymotion', $matches, $attr, $url, $rawattr);
+    }
+
+    private function embed_media($handler, $matches, $attr, $url, $rawattr){
+        $media = Typembed_Resolver::resolve($url, 'wordpress', $this->option);
+        if ($media === null) {
+            return false;
+        }
+
+        // Preserve the normalized capture that existing filters receive.
+        if (isset($matches[0])) {
+            $matches[0] = ltrim($matches[0], " \t\r\n");
+        }
+        if (in_array($handler, array('bilibili', 'youku', 'qq', '56'), true)) {
+            if (isset($matches['video_id1']) && $matches['video_id1'] !== '') {
+                $matches['video_id'] = $matches['video_id1'];
+            } elseif (isset($matches['video_id2']) && $handler !== 'bilibili') {
+                $matches['video_id'] = $matches['video_id2'];
+            }
+        }
+
+        $embed = Typembed_Player::render($media, $url, $this->option, $this->edit);
+        return apply_filters('embed_' . $handler, $embed, $matches, $attr, $url, $rawattr);
+    }
+
+    public function smartideo_scripts(){
+        // Compatibility handles for themes that declare plugin assets as dependencies.
+        wp_register_style('smartideo_css', false);
+        wp_register_script('smartideo_js', false);
+        wp_enqueue_style('smartideo_css');
+        wp_enqueue_script('smartideo_js');
+    }
+
+    public function admin_menu(){
+        add_plugins_page('Typembed 设置', 'Typembed 设置', 'manage_options', 'smartideo_settings', array($this, 'admin_settings'));
+    }
+
+    public function admin_settings(){
+        require_once dirname(__FILE__) . '/smartideo-admin.php';
+        new smartideo_admin();
+    }
+}

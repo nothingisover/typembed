@@ -1,15 +1,25 @@
-﻿# typembed
+# Typembed
 
-Typembed 是为 Typecho 添加对在线视频支持的一款插件（支持手机、平板等设备HTML5播放）。目前支持YouTube、优酷、搜狐视频、土豆、56、腾讯视频、新浪视频、酷6、华数、乐视 等网站。
+Typembed 为 Typecho 和 WordPress 文章嵌入视频和音乐播放器。在编辑器里单独一行粘贴媒体播放页的完整链接即可。
 
-与 WordPress 支持的 oembed 可以无缝切换，换博客系统也不用担心内容不一致。
+支持 YouTube（含 `youtu.be`）、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、网易云音乐和 QQ 音乐。
 
-你可以直接粘贴视频播放页完整的URL到编辑器（单独一行），就可以加载视频播放器（不能在编辑器里实时渲染，文章发布之后可以看到效果）。
+## 安装与升级
 
-项目主页：https://7yper.com/3636
+- **Typecho**。从 [GitHub Releases](https://github.com/nothingisover/typembed/releases) 下载 `Typembed.zip`，解压至 `usr/plugins/`，然后在后台启用 Typembed。已有用户沿用 `Typembed` 目录升级。
+- **WordPress**。在后台安装或更新 Typembed（原 Smartideo）。手动安装时上传 `smartideo.zip`。WordPress.org 的目录标识仍是 [smartideo](https://wordpress.org/plugins/smartideo/)，已有站点继续通过原渠道升级，沿用原来的插件设置。
 
-效果展示：https://7yper.com
+## 从源码构建
 
-关注微信公众号，获得更新提醒
+```sh
+sh scripts/build.sh typecho dist
+sh scripts/build.sh wordpress dist
+```
 
-![关注微信公众号，获得更新提醒](https://7yper.com/usr/uploads/2014/08/972e6fb0794d359.jpg)
+安装包和对应的解压目录都位于 `dist/`。共享解析器、播放器和后台字段定义在 `src/`，两套适配层在 `platforms/`。测试命令为 `php tests/player.php`、`php tests/resolve.php`、`php tests/typecho.php`、`php tests/wordpress.php` 和 `sh tests/packages.sh`。
+
+## 发布
+
+1. 在 Typembed 发行标签构建两个安装包。将 `Typembed.zip` 附到 Typembed GitHub Release。
+2. 将构建后的 `dist/smartideo/` 内容同步到现有 Smartideo Git 仓库根目录，保留该仓库的 GitHub Actions 工作流，清理旧包独有的播放器 CSS 和 JS。同步提交需记录 Typembed 的来源标签或 SHA。
+3. 确认安装包内容和同步文件相同，并核对插件头、版本常量和 `readme.txt` 的版本号。Smartideo 仓库的相应版本标签触发已有的 WordPress.org 发布工作流。
