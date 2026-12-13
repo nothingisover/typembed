@@ -19,6 +19,10 @@ https://7yper.com/3639
 
 也可通过微信公众号 Typer 联系。
 
+= WordPress 区块编辑器 =
+
+在 WordPress 6.3 或更高版本中，可插入「Typembed」区块，粘贴媒体链接后选择「加载预览」。已发布的区块跟随插件设置，停用插件后仍可点击原链接。
+
 == Installation ==
 
 1. 在 WordPress 后台的插件管理页面搜索 Typembed，或上传 `smartideo.zip` 安装。

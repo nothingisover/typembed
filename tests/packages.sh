@@ -27,6 +27,10 @@ Typembed/src/Settings.php
 Typembed/src/messages.json
 Typembed/src/player.css
 smartideo/LICENSE
+smartideo/blocks/media/block.json
+smartideo/blocks/media/block.php
+smartideo/blocks/media/editor.css
+smartideo/blocks/media/editor.js
 smartideo/languages/smartideo-zh_CN.mo
 smartideo/languages/smartideo-zh_HK.mo
 smartideo/languages/smartideo-zh_TW.mo

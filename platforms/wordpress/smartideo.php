@@ -35,6 +35,7 @@ class smartideo{
 
         add_action('wp_enqueue_scripts', array($this, 'smartideo_scripts'));
         add_action('init', array($this, 'load_textdomain'));
+        add_action('init', array($this, 'register_media_block'));
 
         wp_embed_unregister_handler('youku');
         wp_embed_unregister_handler('tudou');
@@ -151,6 +152,14 @@ class smartideo{
 
     public function load_textdomain(){
         load_plugin_textdomain('smartideo', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    }
+
+    public function register_media_block(){
+        global $wp_version;
+        if (version_compare($wp_version, '6.3', '>=')) {
+            require_once SMARTIDEO_PATH . '/blocks/media/block.php';
+            typembed_register_media_block();
+        }
     }
 
     public function admin_menu(){

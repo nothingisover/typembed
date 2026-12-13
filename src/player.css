@@ -141,11 +141,6 @@
     font-size: .8125rem;
     font-weight: 400;
 }
-.typembed-wrap.typembed-source-mode > .typembed-tips {
-    margin-top: 6px;
-    border-radius: 8px;
-    overflow: hidden;
-}
 @media (prefers-reduced-motion: reduce) {
     .typembed-source-button { transition: none; }
     .typembed-source:hover .typembed-source-button { transform: none; }
@@ -153,11 +148,14 @@
 .typembed-wrap > .typembed-tips > a {
     display: block;
     padding: .3em .6em;
-    background: #f4f4f4;
+    background: transparent;
     color: #333;
-    font-size: .8125em;
+    font-size: .5em;
     line-height: 1.5;
     text-decoration: none;
+}
+.typembed-wrap.typembed-source-mode > .typembed-tips > a {
+    padding-block-start: 0;
 }
 .typembed-wrap > .typembed-tips > a:hover,
 .typembed-wrap > .typembed-tips > a:focus-visible { text-decoration: underline; }

@@ -4,6 +4,8 @@ English · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
 Typembed embeds video and audio players in Typecho and WordPress posts. Paste the full media page URL on its own line in the editor. Both editions use the same URL resolver, player, and settings.
 
+In the WordPress block editor (6.3 or later), insert a **Typembed** block, paste a media URL, and select **Load Preview**. Published blocks follow the plugin settings and keep the original link available if the plugin is deactivated.
+
 ## Install or upgrade
 
 | Platform | Install | Upgrade |

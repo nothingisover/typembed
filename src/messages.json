@@ -1,5 +1,13 @@
 {
   "settings_title": ["Typembed Settings", "Typembed 设置", "Typembed 設定"],
+  "block_description": ["Embed a video or audio link with Typembed.", "使用 Typembed 嵌入视频或音频链接。", "使用 Typembed 嵌入影片或音訊連結。"],
+  "block_url": ["Media URL", "媒体链接", "媒體連結"],
+  "block_invalid": ["This link is not supported by Typembed.", "Typembed 暂不支持此链接。", "Typembed 目前不支援此連結。"],
+  "block_preview": ["Load Preview", "加载预览", "載入預覽"],
+  "block_hide_preview": ["Hide Preview", "隐藏预览", "隱藏預覽"],
+  "block_retry": ["Retry", "重试", "重試"],
+  "block_error": ["Could not load the preview. Please try again.", "无法加载预览，请重试。", "無法載入預覽，請再試一次。"],
+  "block_embed_mode": ["Embedded Player", "内嵌播放器", "嵌入式播放器"],
   "plugin_description": ["Embed video and music players in WordPress posts with Typembed.", "用 Typembed 在 WordPress 文章中嵌入视频和音乐播放器。", "透過 Typembed 在 WordPress 文章中嵌入影片和音樂播放器。"],
   "layout": ["Player Layout", "播放器布局", "播放器版面"],
   "layout_help": ["Fixed size uses the dimensions below. Responsive players use 16:9 by default, or the ratio of the desktop dimensions when both are unitless numbers.", "固定尺寸使用下方宽高。响应式默认 16:9，桌面宽高均为纯数字时按这两个数字计算比例。", "固定尺寸使用下方的寬高。響應式版面預設為 16:9，若桌面寬高皆為不含單位的數字，則依這兩個數字計算比例。"],

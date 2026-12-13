@@ -16,7 +16,7 @@ case "$platform" in
         ;;
     wordpress)
         package=smartideo
-        platform_files='smartideo.php smartideo-admin.php static/qrcode.jpg'
+        platform_files='smartideo.php smartideo-admin.php static/qrcode.jpg blocks/media/block.json blocks/media/block.php blocks/media/editor.css blocks/media/editor.js'
         readme=readme.txt
         ;;
     *)
