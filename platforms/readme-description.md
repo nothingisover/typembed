@@ -1,8 +1,8 @@
-Typembed 为 Typecho 和 WordPress 文章嵌入视频和音乐播放器。把媒体播放页的完整链接单独粘贴在编辑器的一行，即可生成播放器。
+Typembed 为 Typecho 和 WordPress（原 Smartideo） 文章嵌入视频和音乐播放器。把媒体播放页的完整链接单独粘贴在编辑器的一行，即可生成播放器。
 
 ## 支持的媒体平台
 
-- 视频和直播平台包括 YouTube（含 `youtu.be`）、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、Vimeo、TikTok 和 Twitch。
+- 视频和直播平台包括 YouTube、哔哩哔哩、Dailymotion、抖音、优酷、腾讯视频、搜狐视频、AcFun、56 视频、Vimeo、TikTok 和 Twitch。
 - 音乐和播客平台包括网易云音乐、QQ 音乐、Spotify、SoundCloud 和 Apple Music。
 
 使用完整的分享地址可获得两个版本一致的嵌入效果。Spotify 支持单曲、专辑、歌单、艺人、单集播客和播客节目。SoundCloud 支持曲目和播放列表。Apple Music 支持单曲、专辑和歌单，未登录时以播放器提供的试听为准。

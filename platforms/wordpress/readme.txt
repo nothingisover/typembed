@@ -1,6 +1,6 @@
 === Typembed ===
 Contributors: Fens Liu
-Tags: video, youtube, player, bilibili, douyin
+Tags: video, youtube, player, bilibili, tiktok, smartideo
 Requires at least: 3.5.0
 Tested up to: 7.2
 Stable tag: 3.0.0
