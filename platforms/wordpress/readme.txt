@@ -21,9 +21,9 @@ The ZIP also includes `README.zh-CN.md` and `README.zh-TW.md` for offline readin
 
 On WordPress 6.3 or later, add a **Typembed** block, paste a media link, and select **Load Preview**. Published blocks follow the plugin settings. The original link stays clickable if you deactivate the plugin.
 
-= More information =
+= Announcements =
 
-https://7yper.com/3639
+[Typembed announcements and updates on the Typer blog](https://7yper.com/tag/Typembed/)
 
 == Installation ==
 

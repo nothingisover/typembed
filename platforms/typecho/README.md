@@ -2,6 +2,8 @@
 
 简体中文 · [English](README.en.md) · [繁體中文](README.zh-TW.md)
 
+[在 Typer 博客查看 Typembed 公告和更新](https://7yper.com/tag/Typembed/)
+
 <!-- typembed-description -->
 
 ## 安装与升级

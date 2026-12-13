@@ -2,6 +2,8 @@
 
 [English](README.md) · 简体中文 · [繁體中文](README.zh-TW.md)
 
+[在 Typer 博客查看 Typembed 公告和更新](https://7yper.com/tag/Typembed/)
+
 Typembed 为 Typecho 和 WordPress 文章嵌入视频和音频播放器。在编辑器里单独一行粘贴媒体播放页的完整链接即可。两个版本共用链接解析器、播放器和设置。
 
 在 WordPress 区块编辑器（6.3 或更高版本）中，插入「Typembed」区块，粘贴媒体链接后选择「加载预览」。已发布的区块跟随插件设置，停用插件后仍可点击原链接。
