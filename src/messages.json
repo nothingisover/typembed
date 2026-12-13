@@ -1,6 +1,7 @@
 {
   "settings_title": ["Typembed Settings", "Typembed 设置", "Typembed 設定"],
   "block_description": ["Embed a video or audio link with Typembed.", "使用 Typembed 嵌入视频或音频链接。", "使用 Typembed 嵌入影片或音訊連結。"],
+  "block_supported_platforms": ["Supported platforms: %s", "支持的平台：%s", "支援的平台：%s"],
   "block_url": ["Media URL", "媒体链接", "媒體連結"],
   "block_invalid": ["This link is not supported by Typembed.", "Typembed 暂不支持此链接。", "Typembed 目前不支援此連結。"],
   "block_preview": ["Load Preview", "加载预览", "載入預覽"],

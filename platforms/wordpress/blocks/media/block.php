@@ -22,10 +22,17 @@ function typembed_register_media_block()
 function typembed_media_editor_strings()
 {
     $strings = array();
-    foreach (array('block_description', 'block_url', 'block_invalid', 'block_preview',
+    foreach (array('block_url', 'block_invalid', 'block_preview',
         'block_hide_preview', 'block_retry', 'block_error', 'source_providers', 'block_embed_mode') as $key) {
         $strings[$key] = Typembed_Messages::text($key, null);
     }
+    $providers = array_map(static function ($provider) {
+        return Typembed_Messages::text($provider, null);
+    }, Typembed_Resolver::providers());
+    $strings['block_description'] = Typembed_Messages::text('block_description', null) . ' ' . sprintf(
+        Typembed_Messages::text('block_supported_platforms', null),
+        wp_sprintf('%l', $providers)
+    );
     wp_localize_script('typembed-media-editor', 'typembedMediaStrings', $strings);
 }
 
