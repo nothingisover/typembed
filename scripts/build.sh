@@ -8,6 +8,7 @@ fi
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 platform=$1
+readme_locale=
 case "$platform" in
     typecho)
         package=Typembed
@@ -16,8 +17,9 @@ case "$platform" in
         ;;
     wordpress)
         package=smartideo
-        platform_files='smartideo.php smartideo-admin.php static/qrcode.jpg blocks/media/block.json blocks/media/block.php blocks/media/editor.css blocks/media/editor.js'
+        platform_files='smartideo.php smartideo-admin.php static/qrcode.jpg blocks/media/block.json blocks/media/block.php blocks/media/editor.css blocks/media/editor.js CHANGELOG.zh-CN.md'
         readme=readme.txt
+        readme_locale=.en
         ;;
     *)
         printf 'Unknown platform: %s\n' "$platform" >&2
@@ -62,7 +64,7 @@ for file in $platform_files; do
     mkdir -p "$staging/$(dirname "$file")"
     cp "$root/platforms/$platform/$file" "$staging/$file"
 done
-awk -v platform="$platform" -v description="$root/platforms/readme-description.md" -v changelog="$root/platforms/readme-changelog.md" '
+awk -v platform="$platform" -v description="$root/platforms/readme-description$readme_locale.md" -v changelog="$root/platforms/readme-changelog$readme_locale.md" '
     function include(path,    line, status) {
         while ((status = (getline line < path)) > 0) {
             if (platform == "wordpress" && line ~ /^## /) {
@@ -81,6 +83,13 @@ awk -v platform="$platform" -v description="$root/platforms/readme-description.m
 ' "$root/platforms/$platform/$readme" > "$staging/$readme"
 if [ "$platform" = wordpress ]; then
     python3 "$root/scripts/build-languages.py" "$root/src/messages.json" "$staging/languages"
+    for locale in zh-CN zh-TW; do
+        sed 's/](README\.md)/](readme.txt)/g' "$root/README.$locale.md" > "$staging/README.$locale.md"
+    done
+else
+    sed 's/](README.zh-CN.md)/](README.md)/g' "$root/README.md" > "$staging/README.en.md"
+    sed -e 's/](README.md)/](README.en.md)/g' -e 's/](README.zh-CN.md)/](README.md)/g' \
+        "$root/README.zh-TW.md" > "$staging/README.zh-TW.md"
 fi
 
 (cd "$lock" && zip -q -X -r "$package.zip" "$package")

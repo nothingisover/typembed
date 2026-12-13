@@ -1,5 +1,7 @@
 # Typembed
 
+简体中文 · [English](README.en.md) · [繁體中文](README.zh-TW.md)
+
 <!-- typembed-description -->
 
 ## 安装与升级

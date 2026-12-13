@@ -1,0 +1,6 @@
+- Unified the Typecho and WordPress editions under Typembed with shared URL resolution, player rendering, and settings. Existing settings carry over.
+- Added Spotify, Vimeo, SoundCloud, Apple Music, TikTok, and Twitch. Both editions support the same platforms and URL formats.
+- Added Dailymotion and `youtu.be` support to both editions, fixed `b23.tv` links containing a BV or AV identifier, and made the Douyin portrait player responsive.
+- Added per-platform original-site playback and compact listening cards for music in original-site mode.
+- Added English, Simplified Chinese, and Traditional Chinese interface translations that follow the CMS language settings.
+- Unified transparent embed backgrounds, fixed player CSS in Typecho excerpts, and corrected the mobile width for NetEase Cloud Music.
